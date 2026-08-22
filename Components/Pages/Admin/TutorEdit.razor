@@ -1,0 +1,166 @@
+@page "/admin/tutors/new"
+@page "/admin/tutors/edit/{Id:int}"
+@layout AdminLayout
+@inherits ZamZamAcademy.Components.AdminPageBase
+@inject TutorService TutorSvc
+
+<PageTitle>@(IsNew ? "Add Tutor" : "Edit Tutor") — Zam Zam Academy Admin</PageTitle>
+
+@if (loading)
+{
+    <SkeletonLoader Items="3" GridClass="cards" />
+}
+else
+{
+    <div class="page-heading page-accent tutors">
+        <div>
+            <h4 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:1.65rem;font-weight:750;margin:0 0 .45rem;">@(IsNew ? "Add Tutor" : "Edit Tutor")</h4>
+            <p>Keep tutor details simple so they can be assigned to trials and enrollments.</p>
+        </div>
+        <button class="btn-admin-refresh" @onclick='() => Nav.NavigateTo("/admin/tutors")'><i class="bi bi-arrow-left me-2"></i>Back</button>
+    </div>
+
+    <AdminNotice Message="@msg" IsError="@isErr" CssClass="mb-4" OnClose="() => msg = string.Empty" />
+
+    <section class="admin-panel-card tutor-edit-card">
+        <div class="admin-panel-title">
+            <span><i class="bi bi-person-video3"></i> Tutor Profile</span>
+            <small>@(IsNew ? "New tutor" : $"Tutor #{model.Id}")</small>
+        </div>
+
+        <EditForm Model="model" OnValidSubmit="SaveTutor">
+            <DataAnnotationsValidator />
+            <ValidationSummary class="field-error" />
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;">
+                <div class="field-group">
+                    <label class="field-label">Tutor Name <span class="text-danger">*</span></label>
+                    <InputText class="field-input" @bind-Value="model.Name" placeholder="e.g. Hamza Rashed" />
+                    <ValidationMessage For="() => model.Name" class="field-error" />
+                </div>
+                <div class="field-group">
+                    <label class="field-label">Email</label>
+                    <InputText class="field-input" @bind-Value="model.Email" placeholder="teacher@email.com" />
+                    <ValidationMessage For="() => model.Email" class="field-error" />
+                </div>
+                <div class="field-group">
+                    <label class="field-label">WhatsApp</label>
+                    <InputText class="field-input" @bind-Value="model.WhatsAppNumber" placeholder="+92..." />
+                </div>
+                <div class="field-group">
+                    <label class="field-label">Specialty</label>
+                    <InputSelect class="field-input" @bind-Value="model.Specialty">
+                        <option>Quran</option>
+                        <option>Academic</option>
+                        <option>Both</option>
+                    </InputSelect>
+                </div>
+                <div class="field-group">
+                    <label class="field-label">Gender</label>
+                    <InputSelect class="field-input" @bind-Value="model.Gender">
+                        <option>No Preference</option>
+                        <option>Male</option>
+                        <option>Female</option>
+                    </InputSelect>
+                </div>
+                <div class="field-group">
+                    <label class="field-label">Status</label>
+                    <InputSelect class="field-input" @bind-Value="model.Status">
+                        <option>Available</option>
+                        <option>Busy</option>
+                        <option>On Leave</option>
+                        <option>Inactive</option>
+                    </InputSelect>
+                </div>
+                <div class="field-group">
+                    <label class="field-label">Timezone</label>
+                    <InputText class="field-input" @bind-Value="model.Timezone" placeholder="GMT+5 Pakistan" />
+                </div>
+            </div>
+
+            <div class="field-group">
+                <label class="field-label">Notes</label>
+                <InputTextArea class="field-input" rows="4" @bind-Value="model.Notes" placeholder="Subjects, availability, teaching notes..." />
+            </div>
+
+            <div style="display:flex;gap:.75rem;justify-content:flex-end;flex-wrap:wrap;">
+                <button type="button" class="btn-modal-cancel" @onclick='() => Nav.NavigateTo("/admin/tutors")'>Cancel</button>
+                <button type="submit" class="btn-form-primary" style="border-radius:.7rem;padding:.7rem 1.35rem;" disabled="@busy">
+                    @if (busy)
+                    {
+                        <span class="spinner-border spinner-border-sm me-2"></span>
+                    }
+                    <i class="bi bi-check2-circle me-1"></i>Save Tutor
+                </button>
+            </div>
+        </EditForm>
+    </section>
+}
+
+@code {
+    [Parameter] public int? Id { get; set; }
+    private Tutor model = new();
+    private bool loading = true, busy, isErr;
+    private string msg = "";
+    private bool IsNew => !Id.HasValue;
+
+    protected override Task OnInitializedAsync() => Load();
+
+    private Task Load() => RunAuthorizedLoadAsync(async ct =>
+    {
+        if (Id.HasValue)
+        {
+            var existing = await TutorSvc.GetByIdAsync(Id.Value, ct);
+            if (existing is null)
+            {
+                msg = "Tutor not found.";
+                isErr = true;
+                return;
+            }
+
+            model = new Tutor
+            {
+                Id = existing.Id,
+                Name = existing.Name,
+                Email = existing.Email,
+                WhatsAppNumber = existing.WhatsAppNumber,
+                Specialty = existing.Specialty,
+                Gender = existing.Gender,
+                Status = existing.Status,
+                Timezone = existing.Timezone,
+                Notes = existing.Notes,
+                CreatedAt = existing.CreatedAt
+            };
+        }
+    }, () => loading = true, () => loading = false);
+
+    private async Task SaveTutor()
+    {
+        msg = "";
+        if (string.IsNullOrWhiteSpace(model.Name))
+        {
+            msg = "Tutor name is required.";
+            isErr = true;
+            return;
+        }
+
+        busy = true;
+        try
+        {
+            model.Name = model.Name.Trim();
+            model.Email = model.Email?.Trim() ?? "";
+            model.WhatsAppNumber = model.WhatsAppNumber?.Trim() ?? "";
+            var (ok, m) = await TutorSvc.SaveAsync(model, PageCancellationToken);
+            msg = ok ? "Tutor saved successfully." : m;
+            isErr = !ok;
+            if (ok) Nav.NavigateTo("/admin/tutors");
+        }
+        catch (OperationCanceledException) { }
+        catch
+        {
+            msg = "Unable to save tutor right now.";
+            isErr = true;
+        }
+        finally { busy = false; }
+    }
+}

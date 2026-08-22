@@ -1,0 +1,229 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+.root { padding: 1.5rem 0; font-family: var(--font-sans); }
+.lbl { font-size: 11px; font-weight: 500; letter-spacing: 0.09em; text-transform: uppercase; color: var(--color-text-tertiary); margin-bottom: 12px; }
+.swatches { display: flex; gap: 6px; height: 60px; border-radius: 10px; overflow: hidden; margin-bottom: 2rem; }
+.sw { flex: 1; display: flex; align-items: flex-end; padding: 6px 8px; }
+.sw span { font-size: 10px; font-weight: 500; }
+.divider { height: 0.5px; background: var(--color-border-tertiary); margin: 1.5rem 0; }
+
+.frame { background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: 14px; padding: 14px; margin-bottom: 2rem; }
+.site { background: #FFFFFF; border-radius: 8px; overflow: hidden; border: 0.5px solid #E2E8F0; }
+
+.snav { background: #FFFFFF; padding: 12px 22px; display: flex; align-items: center; border-bottom: 2px solid #1060FF; }
+.sbr { font-size: 15px; font-weight: 700; color: #0A1628; flex-shrink: 0; }
+.sbr span { color: #1060FF; }
+.snl { display: flex; gap: 18px; flex: 1; margin-left: 22px; }
+.snl a { font-size: 11px; color: #5685A0; text-decoration: none; }
+.snl a.act { color: #1060FF; font-weight: 600; border-bottom: 2px solid #1060FF; padding-bottom: 2px; }
+.snb { display: flex; gap: 7px; }
+.b1 { background: #1060FF; color: #fff; font-size: 11px; font-weight: 700; padding: 6px 14px; border-radius: 6px; border: none; cursor: pointer; }
+.b2 { background: #FFD100; color: #0A1628; font-size: 11px; font-weight: 700; padding: 6px 12px; border-radius: 6px; border: none; cursor: pointer; }
+.b3 { background: transparent; border: 1.5px solid #1060FF; color: #1060FF; font-size: 11px; font-weight: 600; padding: 5px 12px; border-radius: 6px; cursor: pointer; }
+
+.shero { padding: 36px 26px 24px; background: #FFFFFF; display: flex; gap: 24px; }
+.hleft { flex: 1.2; }
+.hright { flex: 1; display: flex; flex-direction: column; gap: 10px; justify-content: center; }
+.stag { display: inline-flex; align-items: center; gap: 6px; background: #EEF4FF; border: 1px solid #B8CFFE; color: #1060FF; font-size: 11px; font-weight: 600; padding: 5px 12px; border-radius: 100px; margin-bottom: 16px; }
+.sdot { width: 6px; height: 6px; border-radius: 50%; background: #1060FF; }
+.shead { font-size: 26px; font-weight: 700; line-height: 1.18; color: #0A1628; margin-bottom: 12px; letter-spacing: -0.02em; }
+.ssub { font-size: 12px; color: #5685A0; line-height: 1.65; margin-bottom: 20px; }
+.scta { display: flex; gap: 10px; align-items: center; margin-bottom: 22px; flex-wrap: wrap; }
+.c1 { background: #1060FF; color: #fff; font-size: 12px; font-weight: 700; padding: 10px 20px; border-radius: 7px; border: none; cursor: pointer; }
+.c2 { background: #FFD100; color: #0A1628; font-size: 12px; font-weight: 700; padding: 10px 20px; border-radius: 7px; border: none; cursor: pointer; }
+.c3 { font-size: 11px; color: #5685A0; }
+.sstats { display: flex; gap: 20px; padding-top: 16px; border-top: 1px solid #E2E8F0; flex-wrap: wrap; }
+.sv { font-size: 20px; font-weight: 700; }
+.sl { font-size: 10px; color: #5685A0; margin-top: 1px; }
+
+.hcard { background: #F7FAFF; border: 1px solid #B8CFFE; border-radius: 10px; padding: 14px 16px; }
+.hcard-title { font-size: 12px; font-weight: 700; color: #0A1628; margin-bottom: 4px; }
+.hcard-sub { font-size: 11px; color: #5685A0; }
+.hcard-badge { display: inline-block; background: #EEF4FF; color: #1060FF; font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 20px; margin-bottom: 8px; }
+
+.scards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 0 26px 26px; background: #F8FAFC; border-top: 1px solid #E2E8F0; padding-top: 20px; }
+.card { background: #FFFFFF; border-radius: 8px; overflow: hidden; border: 1px solid #E2E8F0; }
+.ca { height: 4px; }
+.cb { padding: 12px 14px 14px; }
+.cc { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; padding: 3px 9px; border-radius: 20px; display: inline-block; margin-bottom: 8px; }
+.ct { font-size: 12px; font-weight: 600; color: #0A1628; margin-bottom: 4px; line-height: 1.3; }
+.cm { font-size: 11px; color: #5685A0; margin-bottom: 10px; }
+.cf { display: flex; align-items: center; justify-content: space-between; }
+.cpr { font-size: 15px; font-weight: 700; }
+.csm { font-size: 11px; padding: 5px 12px; border-radius: 5px; border: none; cursor: pointer; font-weight: 600; }
+
+.sec { background: #F8FAFC; border-top: 1px solid #E2E8F0; padding: 16px 26px; display: flex; gap: 8px; flex-wrap: wrap; }
+.sec-pill { font-size: 11px; font-weight: 600; padding: 5px 14px; border-radius: 20px; border: 1.5px solid; cursor: default; }
+
+.vb { background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: 10px; padding: 1rem 1.2rem; }
+.vr { display: flex; align-items: center; gap: 10px; padding: 3px 0; }
+.vd { width: 14px; height: 14px; border-radius: 4px; flex-shrink: 0; border: 0.5px solid rgba(0,0,0,0.1); }
+.vc { font-family: var(--font-mono); font-size: 11px; color: var(--color-text-secondary); flex: 1; }
+.vcm { color: var(--color-text-tertiary); font-size: 11px; }
+.cpall { margin-top: 10px; font-size: 11px; color: var(--color-text-tertiary); cursor: pointer; text-decoration: underline; display: inline-block; }
+.cpall:hover { color: var(--color-text-primary); }
+.change-note { background: #EEF4FF; border: 1px solid #B8CFFE; border-radius: 8px; padding: 10px 14px; margin-bottom: 1.5rem; font-size: 12px; color: #1060FF; }
+.change-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #1060FF; margin-right: 6px; vertical-align: middle; }
+</style>
+
+<h2 class="sr-only">NOVA palette adapted for pure white background — electric blue, gold and cyan accents on white</h2>
+<div class="root">
+
+<div class="change-note">
+  <span class="change-dot"></span>White background adaptation — your NOVA colors kept, dark backgrounds swapped out
+</div>
+
+<div class="lbl">Adjusted palette — white base</div>
+<div class="swatches">
+  <div class="sw" style="background:#FFFFFF; border:1px solid #E2E8F0"><span style="color:#94A3B8">White</span></div>
+  <div class="sw" style="background:#F7FAFF"><span style="color:#5685A0">Frost</span></div>
+  <div class="sw" style="background:#EEF4FF"><span style="color:#1060FF">Mist</span></div>
+  <div class="sw" style="background:#B8CFFE"><span style="color:#1060FF">Cloud</span></div>
+  <div class="sw" style="background:#5685A0"><span style="color:#fff">Steel</span></div>
+  <div class="sw" style="background:#1060FF"><span style="color:#fff">Electric</span></div>
+  <div class="sw" style="background:#00B8CC"><span style="color:#fff">Cyan</span></div>
+  <div class="sw" style="background:#FFD100"><span style="color:#0A1628">Gold</span></div>
+  <div class="sw" style="background:#0A1628"><span style="color:#C0DFFF">Midnight</span></div>
+</div>
+
+<div class="lbl">Live site preview — white background</div>
+<div class="frame">
+  <div class="site">
+    <nav class="snav">
+      <div class="sbr">Zam Zam <span>Academy</span></div>
+      <div class="snl">
+        <a href="#" class="act">Home</a>
+        <a href="#">About</a>
+        <a href="#">Courses</a>
+        <a href="#">Enroll</a>
+        <a href="#">Free Trial</a>
+      </div>
+      <div class="snb">
+        <button class="b3">Admin</button>
+        <button class="b1">Start free trial</button>
+        <button class="b2">View courses</button>
+      </div>
+    </nav>
+
+    <div class="shero">
+      <div class="hleft">
+        <div class="stag"><span class="sdot"></span>Summer 2026 — Limited seats available</div>
+        <div class="shead">
+          Where Every Child's<br>
+          <span style="color:#1060FF">Future</span>
+          <span style="color:#00B8CC"> Begins.</span>
+        </div>
+        <div class="ssub">Expert one-on-one Quran and academic tutoring, trusted by 15,000+ students across 40 countries since 2021.</div>
+        <div class="scta">
+          <button class="c1">Start Your Free Trial →</button>
+          <button class="c2">View Our Courses</button>
+        </div>
+        <div class="sstats">
+          <div><div class="sv" style="color:#1060FF">15K+</div><div class="sl">Students</div></div>
+          <div><div class="sv" style="color:#00B8CC">40</div><div class="sl">Countries</div></div>
+          <div><div class="sv" style="color:#FFD100">4.9★</div><div class="sl">Avg rating</div></div>
+          <div><div class="sv" style="color:#0A1628">2021</div><div class="sl">Est.</div></div>
+        </div>
+      </div>
+      <div class="hright">
+        <div class="hcard">
+          <div class="hcard-badge">Est. 2021</div>
+          <div class="hcard-title">Trusted in 40+ countries</div>
+          <div class="hcard-sub">International Online Academy</div>
+        </div>
+        <div class="hcard" style="border-color:#FFD100; background:#FFFDF0;">
+          <div class="hcard-badge" style="background:#FFF8CC; color:#B8860B;">15,000+ Students</div>
+          <div class="hcard-title">Growing every day</div>
+          <div class="hcard-sub">Free First Class · No Credit Card · Cancel Anytime</div>
+        </div>
+        <div class="hcard" style="border-color:#00B8CC; background:#F0FEFF;">
+          <div class="hcard-badge" style="background:#D0F5FA; color:#006E7A;">New Enrollments Open</div>
+          <div class="hcard-title">Summer 2026 cohort</div>
+          <div class="hcard-sub">Limited seats — book your trial today</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="scards">
+      <div class="card">
+        <div class="ca" style="background:#1060FF"></div>
+        <div class="cb">
+          <div class="cc" style="background:#EEF4FF;color:#1060FF">Quran</div>
+          <div class="ct">Quran Recitation & Tajweed</div>
+          <div class="cm">24 lessons · 6h 30m</div>
+          <div class="cf">
+            <div class="cpr" style="color:#1060FF">Free Trial</div>
+            <button class="csm" style="background:#1060FF;color:#fff">Enroll</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ca" style="background:#00B8CC"></div>
+        <div class="cb">
+          <div class="cc" style="background:#E0FAFE;color:#006E7A">Academics</div>
+          <div class="ct">Maths & Science Tutoring</div>
+          <div class="cm">48 lessons · 14h 00m</div>
+          <div class="cf">
+            <div class="cpr" style="color:#00B8CC">Free Trial</div>
+            <button class="csm" style="background:#00B8CC;color:#fff">Enroll</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ca" style="background:#FFD100"></div>
+        <div class="cb">
+          <div class="cc" style="background:#FFF8CC;color:#B8860B">Arabic</div>
+          <div class="ct">Arabic Language Mastery</div>
+          <div class="cm">32 lessons · 9h 15m</div>
+          <div class="cf">
+            <div class="cpr" style="color:#B8860B">Free Trial</div>
+            <button class="csm" style="background:#FFD100;color:#0A1628">Enroll</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-pill" style="color:#1060FF; border-color:#B8CFFE; background:#EEF4FF">Free First Class</div>
+      <div class="sec-pill" style="color:#006E7A; border-color:#A0E8F0; background:#E0FAFE">No Credit Card</div>
+      <div class="sec-pill" style="color:#B8860B; border-color:#FFE066; background:#FFFACC">Cancel Anytime</div>
+    </div>
+  </div>
+</div>
+
+<div class="lbl">CSS variables — updated for white bg</div>
+<div class="vb" id="vb"></div>
+<div class="cpall" id="cpall">Copy all CSS variables</div>
+
+</div>
+
+<script>
+const P = [
+  { name:"--ea-bg-page",      hex:"#FFFFFF", role:"Page background (was Midnight)" },
+  { name:"--ea-bg-surface",   hex:"#F7FAFF", role:"Card/section surface (was Abyss)" },
+  { name:"--ea-bg-subtle",    hex:"#EEF4FF", role:"Subtle tint (was Cobalt)" },
+  { name:"--ea-cloud",        hex:"#B8CFFE", role:"Borders, dividers" },
+  { name:"--ea-steel",        hex:"#5685A0", role:"Muted UI text (unchanged)" },
+  { name:"--ea-midnight",     hex:"#0A1628", role:"Headings & dark text (was bg)" },
+  { name:"--ea-electric",     hex:"#1060FF", role:"Primary accent (unchanged)" },
+  { name:"--ea-cyan",         hex:"#00B8CC", role:"Secondary accent (adjusted from #00E8FF)" },
+  { name:"--ea-gold",         hex:"#FFD100", role:"Warm accent (unchanged)" },
+];
+
+const vb = document.getElementById('vb');
+P.forEach(c => {
+  const r = document.createElement('div');
+  r.className = 'vr';
+  r.innerHTML = `<div class="vd" style="background:${c.hex}"></div><div class="vc">${c.name}: ${c.hex}; <span class="vcm">/* ${c.role} */</span></div>`;
+  vb.appendChild(r);
+});
+
+document.getElementById('cpall').addEventListener('click', function() {
+  const s = P.map(c => `  ${c.name}: ${c.hex};`).join('\n');
+  navigator.clipboard.writeText(`:root {\n${s}\n}`).catch(()=>{});
+  this.textContent = 'Copied!';
+  setTimeout(() => this.textContent='Copy all CSS variables', 1500);
+});
+</script>

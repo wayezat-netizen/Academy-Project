@@ -1,0 +1,18 @@
+<div class="empty-state" style="@Style">
+    @if (!string.IsNullOrWhiteSpace(Icon))
+    {
+        <i class="bi @Icon" style="@IconStyle"></i>
+    }
+    <h5 style="@TitleStyle">@Title</h5>
+    <p style="@MessageStyle">@Message</p>
+</div>
+
+@code {
+    [Parameter] public string Icon { get; set; } = "";
+    [Parameter] public string Title { get; set; } = "";
+    [Parameter] public string Message { get; set; } = "";
+    [Parameter] public string Style { get; set; } = "";
+    [Parameter] public string IconStyle { get; set; } = "";
+    [Parameter] public string TitleStyle { get; set; } = "";
+    [Parameter] public string MessageStyle { get; set; } = "";
+}

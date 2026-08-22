@@ -1,0 +1,248 @@
+@page "/admin/enrollments/{Id:int}"
+@layout AdminLayout
+@inherits ZamZamAcademy.Components.AdminPageBase
+@inject EnrollmentService EnrollSvc
+@inject TutorService TutorSvc
+@inject EmailService EmailSvc
+
+<PageTitle>Enrollment Details — Zam Zam Academy Admin</PageTitle>
+
+@if (loading)
+{
+    <SkeletonLoader Items="4" GridClass="cards" />
+}
+else if (row is null)
+{
+    <div class="empty-state"><i class="bi bi-person-x"></i><h5>Enrollment not found</h5><p>This enrollment may have been deleted.</p></div>
+}
+else
+{
+    <div class="page-heading page-accent @(string.Equals(row.CourseType, "Academic", StringComparison.OrdinalIgnoreCase) ? "academic-detail" : "quran-detail")">
+        <div>
+            <h4 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:1.65rem;font-weight:750;margin:0 0 .45rem;">@row.StudentName</h4>
+            <p>@row.SelectedCourse · @row.Status · submitted @row.EnrolledAt.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")</p>
+        </div>
+        <button class="btn-admin-refresh" @onclick='() => Nav.NavigateTo("/admin/enrollments")'><i class="bi bi-arrow-left me-2"></i>Back</button>
+    </div>
+
+    @if (!string.IsNullOrEmpty(msg))
+    {
+        <div class="@(isErr ? "alert-error" : "alert-success") mb-4">@msg</div>
+    }
+
+    <section class="admin-panel-card">
+        <div style="display:grid;grid-template-columns:minmax(220px,280px) 1fr;gap:1.2rem;">
+            <div style="background:linear-gradient(135deg,var(--ea-electric),var(--ea-cyan));color:#fff;border-radius:.85rem;padding:1.5rem;">
+                <div style="width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:800;margin-bottom:1rem;">@Initial(row.StudentName)</div>
+                <h5 style="font-weight:800;margin:0;">@row.StudentName</h5>
+                <div style="font-size:.84rem;opacity:.88;margin-top:.25rem;">@row.ParentName</div>
+                <span class="status-pill @StatusCss(row.Status)" style="background:#fff;margin-top:1rem;">@row.Status</span>
+            </div>
+            <div class="detail-group-grid">
+                @foreach (var group in InfoGroups())
+                {
+                    <section class="detail-info-group @group.Css">
+                        <h6>@group.Title</h6>
+                        <div>
+                            @foreach (var item in group.Items)
+                            {
+                                <article>
+                                    <span>@item.Label</span>
+                                    <strong>@item.Value</strong>
+                                </article>
+                            }
+                        </div>
+                    </section>
+                }
+            </div>
+        </div>
+    </section>
+
+    <section class="admin-panel-card" style="margin-top:1rem;">
+        <div class="admin-panel-title"><span><i class="bi bi-sliders"></i> Admin Controls</span></div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.85rem;">
+            <div class="field-group"><label class="field-label">Status</label><InputSelect class="field-input" @bind-Value="row.Status"><option>Pending Review</option><option>Active</option><option>On Hold</option><option>Completed</option><option>Dropped</option></InputSelect></div>
+            <div class="field-group"><label class="field-label">Assigned Tutor</label><InputSelect class="field-input" @bind-Value="row.AssignedTutorId"><option value="">Unassigned</option>@foreach (var t in tutors.Where(t => t.Status != "Inactive")) { <option value="@t.Id">@t.Name (@t.Specialty)</option> }</InputSelect></div>
+        </div>
+        <div class="field-group"><label class="field-label">Admin Notes</label><InputTextArea class="field-input" rows="4" @bind-Value="row.AdminNotes" /></div>
+        <div style="display:flex;gap:.6rem;justify-content:flex-end;">
+            <button class="btn-row-action mail" @onclick="EmailStudent"><i class="bi bi-envelope"></i><span>Email</span></button>
+            <button class="btn-row-action whatsapp" @onclick="OpenWhatsApp"><i class="bi bi-whatsapp"></i><span>WhatsApp</span></button>
+            <button class="btn-form-primary" style="border-radius:.7rem;padding:.65rem 1.2rem;" @onclick="Save">Save Changes</button>
+        </div>
+    </section>
+
+    @if (showEmail)
+    {
+        <div class="modal-overlay" @onclick="CloseEmail">
+            <div class="modal-box" @onclick:stopPropagation style="max-width:540px;text-align:left;border-radius:1rem;">
+                <h5 style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;margin-bottom:.5rem;font-size:1.25rem;">
+                    <i class="bi bi-envelope-fill me-2" style="color:var(--ea-electric);"></i>Send Email
+                </h5>
+                <p style="color:var(--ea-steel);font-size:.9rem;margin-bottom:1.5rem;">To: <strong>@row.Email</strong> (<span style="color:var(--ea-midnight);">@row.StudentName</span>)</p>
+                <div class="field-group">
+                    <label class="field-label" style="font-weight:700;">Template</label>
+                    <select class="field-input" @onchange="OnTemplateChange" style="border-radius:.75rem;">
+                        <option value="1">Enrollment Confirmed</option>
+                        <option value="2">Teacher Assigned</option>
+                        <option value="3">Payment / Schedule Follow-up</option>
+                        <option value="4">Custom Message</option>
+                    </select>
+                </div>
+                <div class="field-group">
+                    <label class="field-label" style="font-weight:700;">Subject</label>
+                    <input class="field-input" @bind="emailSubject" style="border-radius:.75rem;" />
+                </div>
+                <div class="field-group">
+                    <label class="field-label" style="font-weight:700;">Message</label>
+                    <textarea class="field-input" rows="6" @bind="emailBody" style="resize:vertical;min-height:120px;border-radius:.75rem;"></textarea>
+                </div>
+                @if (!string.IsNullOrEmpty(emailMsg))
+                {
+                    <div class="@(emailErr ? "alert-error" : "alert-success")" style="border-radius:.75rem;margin-bottom:1rem;">
+                        <i class="bi @(emailErr ? "bi-exclamation-circle-fill" : "bi-check-circle-fill") me-2"></i>@emailMsg
+                    </div>
+                }
+                <div style="display:flex;gap:.75rem;justify-content:flex-end;margin-top:1.5rem;">
+                    <button class="btn-modal-cancel" @onclick="CloseEmail" style="border-radius:.75rem;">Cancel</button>
+                    <button class="btn-form-primary" style="padding:.75rem 1.5rem;border-radius:.75rem;font-weight:700;" @onclick="SendEmail" disabled="@emailBusy">
+                        @if (emailBusy)
+                        {
+                            <span class="spinner-border spinner-border-sm me-2"></span>
+                        }
+                        <i class="bi bi-send me-1"></i>Send Email
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+    private Enrollment? row;
+    private List<Tutor> tutors = new();
+    private bool loading = true, isErr, showEmail, emailBusy, emailErr;
+    private string msg = "", emailSubject = "", emailBody = "", emailMsg = "";
+
+    protected override Task OnInitializedAsync() => Load();
+
+    private Task Load() => RunAuthorizedLoadAsync(async ct =>
+    {
+        row = await EnrollSvc.GetByIdAsync(Id, ct);
+        tutors = await TutorSvc.GetAllAsync(ct);
+    }, () => loading = true, () => loading = false);
+
+    private async Task Save()
+    {
+        if (row is null) return;
+        var (ok, m) = await EnrollSvc.UpdateAsync(row.Id, row.Status, row.AdminNotes, PageCancellationToken, row.AssignedTutorId, true);
+        msg = ok ? "Enrollment updated." : m; isErr = !ok;
+    }
+
+    private void OpenWhatsApp()
+    {
+        if (row is null) return;
+        var raw = $"{row.CountryCode}{row.WhatsAppNumber}".Replace("+", "").Replace(" ", "").Replace("-", "");
+        if (string.IsNullOrWhiteSpace(raw))
+        {
+            msg = "WhatsApp number is missing for this enrollment.";
+            isErr = true;
+            return;
+        }
+
+        var tutor = TutorName(row.AssignedTutorId);
+        var text = Uri.EscapeDataString($"Assalam Alaikum, this is Zam Zam Academy regarding {row.StudentName}'s enrollment. Course: {row.SelectedCourse}. Tutor: {tutor}. Preferred time: {row.PreferredClassTime}.");
+        Nav.NavigateTo($"https://wa.me/{raw}?text={text}", true);
+    }
+
+    private void EmailStudent()
+    {
+        if (row is null) return;
+        ApplyTemplate(1);
+        emailMsg = "";
+        emailErr = false;
+        showEmail = true;
+    }
+
+    private void CloseEmail()
+    {
+        showEmail = false;
+        emailSubject = "";
+        emailBody = "";
+        emailMsg = "";
+    }
+
+    private void OnTemplateChange(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var idx)) ApplyTemplate(idx);
+    }
+
+    private void ApplyTemplate(int idx)
+    {
+        if (row is null) return;
+        (emailSubject, emailBody) = EmailTemplateBuilder.Enrollment(idx, row, TutorName(row.AssignedTutorId));
+    }
+
+    private async Task SendEmail()
+    {
+        if (row is null) return;
+        if (string.IsNullOrWhiteSpace(emailSubject) || string.IsNullOrWhiteSpace(emailBody))
+        {
+            emailMsg = "Subject and message are required.";
+            emailErr = true;
+            return;
+        }
+
+        emailBusy = true;
+        emailMsg = "";
+        try
+        {
+            await EmailSvc.SendEmailAsync(row.Email, emailSubject, emailBody);
+            emailMsg = "Email sent successfully.";
+            emailErr = false;
+        }
+        catch (Exception ex)
+        {
+            emailMsg = $"Failed: {ex.Message}";
+            emailErr = true;
+        }
+        finally
+        {
+            emailBusy = false;
+        }
+    }
+
+    private record InfoGroup(string Title, string Css, List<(string Label, string Value)> Items);
+
+    private IEnumerable<InfoGroup> InfoGroups()
+    {
+        if (row is null) yield break;
+        yield return new("Contact & Location", "blue", new()
+        {
+            ("Email", row.Email),
+            ("WhatsApp", $"{row.CountryCode} {row.WhatsAppNumber}"),
+            ("Country", row.Country),
+            ("City", Display(row.CityOrRegion))
+        });
+        yield return new("Course Details", "cyan", new()
+        {
+            ("Programme", Display(row.CourseType)),
+            ("Course", Display(row.SelectedCourse)),
+            ("Preferred Time", Display(row.PreferredClassTime)),
+            ("Tutor Preference", Display(row.TutorPreference))
+        });
+        yield return new("Admin Info", "amber", new()
+        {
+            ("Assigned Tutor", TutorName(row.AssignedTutorId)),
+            ("From Trial", row.CameFromTrial ? "Yes" : "No"),
+            ("Submitted", AppHelpers.FormatLocal(row.EnrolledAt)),
+            ("Status", Display(row.Status))
+        });
+    }
+
+    private string TutorName(int? id) => tutors.FirstOrDefault(t => t.Id == id)?.Name ?? "Unassigned";
+    private static string Display(string? value) => AppHelpers.Display(value, "Not set");
+    private static string Initial(string? value) => string.IsNullOrWhiteSpace(value) ? "S" : value.Trim()[0].ToString().ToUpperInvariant();
+    private static string StatusCss(string? status) => UiCss.EnrollmentStatus(status);
+}

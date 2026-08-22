@@ -1,0 +1,317 @@
+﻿@page "/courses"
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+
+<PageTitle>Courses — Zam Zam Academy</PageTitle>
+
+<section class="course-studio-hero">
+    <div class="container-xl">
+        <div class="course-studio-grid">
+            <div class="course-studio-copy">
+                <span class="studio-eyebrow"><i class="bi bi-book-fill"></i> Programmes and pricing</span>
+                <h1>Choose the path that fits your child.</h1>
+                <p>Quran, Islamic studies, school support, O Level, IGCSE and A Level tutoring are organised in one place with clear pricing before you book.</p>
+                <div class="studio-actions">
+                    <button class="btn-hero-primary" @onclick='() => Nav.NavigateTo("/enroll")'><i class="bi bi-calendar-check me-2"></i>Enroll Now</button>
+                </div>
+                <div class="studio-trust-row">
+                    <span><i class="bi bi-check-circle-fill"></i>Free first class</span>
+                    <span><i class="bi bi-check-circle-fill"></i>Expert teachers</span>
+                    <span><i class="bi bi-check-circle-fill"></i>40+ countries</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="course-switchboard">
+    <div class="container-xl">
+        <div class="studio-section-head">
+            <p class="section-tag">Browse by Category</p>
+            <h2 class="section-title">Choose a Programme</h2>
+            <p>Pick one learning route below. The course list opens underneath without leaving the page.</p>
+        </div>
+
+        <div class="course-category-grid">
+            @foreach (var cat in categories)
+            {
+                var isActive = SelectedCategory == cat.Key;
+                <div @onclick="() => SelectCategory(cat.Key)"
+                     class="course-category-card @(isActive ? "active" : "")"
+                     data-active="@isActive">
+                    <div class="cc-top">
+                        <div class="category-emoji"><i class="bi @cat.Value.Icon"></i></div>
+                        <span class="cc-ages">@cat.Value.Ages</span>
+                    </div>
+                    <h5>@cat.Value.Title</h5>
+                    <p>@cat.Value.Desc</p>
+                    <span class="cc-explore">
+                        @(isActive ? "Showing courses below" : "View courses")
+                        <i class="bi @(isActive ? "bi-arrow-down-short" : "bi-arrow-right-short")"></i>
+                    </span>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- Course Listings – Grid with Enhanced Cards -->
+@if (!string.IsNullOrEmpty(SelectedCategory))
+{
+    <section id="course-list" class="course-detail-section">
+        <div class="container-xl">
+            <div class="studio-section-head">
+                <p class="section-tag">Available Courses</p>
+                <h2 class="section-title">@categories[SelectedCategory].Title</h2>
+                <p>Select a course and book your free trial or enroll directly.</p>
+            </div>
+
+            <div class="course-card-grid">
+                @foreach (var course in GetCourses())
+                {
+                    <article class="course-card">
+                        <div class="course-card__top">
+                            <span class="course-card__badge">@course.Name[0]</span>
+                            <span class="course-card__ages"><i class="bi bi-person-fill"></i>@course.Ages</span>
+                        </div>
+                        <h6 class="course-card__title">@course.Name</h6>
+                        <p class="course-card__desc">@course.Desc</p>
+                        <button class="course-card__plans" @onclick='() => Nav.NavigateTo("/pricing#plans")'>
+                            <i class="bi bi-tags-fill"></i>See plans for pricing<i class="bi bi-arrow-right-short"></i>
+                        </button>
+                        <div class="course-card__actions">
+                            <button class="course-card__btn course-card__btn--ghost" @onclick='() => Nav.NavigateTo("/contact")'>
+                                <i class="bi bi-calendar-check"></i>Trial
+                            </button>
+                            <button class="course-card__btn course-card__btn--primary" @onclick="() => Nav.NavigateTo(EnrollUrl(course.Name))">
+                                <i class="bi bi-pencil-square"></i>Enroll
+                            </button>
+                        </div>
+                        <a class="course-whatsapp-link"
+                           href="@CourseWhatsAppUrl(course.Name)"
+                           target="_blank"
+                           rel="noopener noreferrer">
+                            <i class="bi bi-whatsapp"></i>Ask about this course
+                        </a>
+                    </article>
+                }
+            </div>
+        </div>
+    </section>
+}
+else
+{
+    <section class="course-empty">
+        <div class="container-xl course-empty__inner">
+            <div class="course-empty__icon"><i class="bi bi-hand-index-thumb-fill"></i></div>
+            <h3 class="course-empty__title">Select a Category Above</h3>
+            <p class="course-empty__text">
+                Click on any programme card to explore available courses and book your free trial with our expert instructors.
+            </p>
+        </div>
+    </section>
+}
+
+<!-- CTA Section – Matching Index.razor Style -->
+<section class="cta-band">
+    <div class="container-xl">
+        <div class="cta-inner">
+            <div>
+                <h2 class="cta-heading">Ready to Transform Your Child's Learning?</h2>
+                <p class="cta-sub">Join thousands of families already seeing real results.</p>
+            </div>
+            <div class="cta-btns">
+                <button class="btn-cta-white" @onclick='() => Nav.NavigateTo("/enroll")'>
+                    <i class="bi bi-calendar-event"></i>Enroll Now
+                </button>
+                <button class="btn-cta-outline" @onclick='() => Nav.NavigateTo("/pricing")'>
+                    <i class="bi bi-cash-coin"></i>View Pricing
+                </button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    /* ================================================================
+       COURSES — CATEGORY + COURSE CARDS (EPIC 4 redesign)
+       Authoritative co-located styling (reuses the shared --ea-card-*
+       family; palette-locked navy / royal blue / amber / emerald).
+       ================================================================ */
+
+    /* ---- Category switchboard cards (main programmes) ---- */
+    .course-category-grid {
+        display: grid; grid-template-columns: repeat(3, 1fr);
+        gap: 1.5rem; max-width: 1120px; margin: 0 auto;
+    }
+    .course-category-card {
+        position: relative; cursor: pointer; text-align: left; overflow: hidden;
+        display: flex; flex-direction: column;
+        padding: 1.85rem 1.7rem 1.5rem !important;
+        background: #fff !important; border: 1px solid var(--ea-card-border) !important;
+        border-radius: var(--ea-card-radius) !important; box-shadow: var(--ea-card-shadow) !important;
+        transition: transform .28s cubic-bezier(.22, 1, .36, 1), box-shadow .28s ease, border-color .28s ease !important;
+    }
+    .course-category-card::after {
+        content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 3px;
+        background: linear-gradient(90deg, var(--ea-electric), var(--ea-amber));
+        transform: scaleX(0); transform-origin: left; transition: transform .3s ease;
+    }
+    .course-category-card:hover { transform: translateY(-7px); border-color: var(--ea-card-border-hover) !important; box-shadow: var(--ea-card-shadow-hover) !important; }
+    .course-category-card:hover::after,
+    .course-category-card.active::after { transform: scaleX(1); }
+    .course-category-card.active {
+        border-color: var(--ea-electric) !important;
+        box-shadow: 0 0 0 1px var(--ea-electric), var(--ea-card-shadow-hover) !important;
+    }
+    .course-category-card .cc-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; }
+    .course-category-card .category-emoji {
+        width: 54px; height: 54px; border-radius: 16px; margin: 0;
+        display: inline-flex; align-items: center; justify-content: center; font-size: 1.5rem; color: #fff;
+        background: linear-gradient(145deg, var(--ea-electric), var(--ea-midnight));
+        box-shadow: 0 10px 20px rgba(var(--ea-electric-rgb), .28);
+    }
+    .course-category-card .cc-ages {
+        display: inline-flex; align-items: center; padding: .32rem .72rem; border-radius: 999px;
+        background: rgba(var(--ea-electric-rgb), .09); color: var(--ea-electric);
+        font-size: .68rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase;
+    }
+    .course-category-card h5 {
+        font-family: var(--font-heading); font-weight: 800; letter-spacing: var(--font-heading-spacing);
+        color: var(--ea-midnight); font-size: 1.2rem; margin: 0 0 .5rem;
+    }
+    .course-category-card p { color: var(--ea-steel); font-size: .9rem; line-height: 1.65; margin: 0 0 1.35rem; flex: 1; }
+    .course-category-card .cc-explore {
+        display: inline-flex; align-items: center; gap: .35rem;
+        font-family: var(--font-heading); font-weight: 800; font-size: .82rem; color: var(--ea-electric);
+        transition: gap .2s ease;
+    }
+    .course-category-card:hover .cc-explore { gap: .6rem; }
+    .course-category-card .cc-explore i { font-size: 1.1rem; }
+    .course-category-card.active .cc-explore { color: var(--ea-midnight); }
+    @@media (max-width: 900px) { .course-category-grid { grid-template-columns: 1fr; max-width: 520px; } }
+
+    /* ---- Course listing cards (sub courses) — clean single-surface family ---- */
+    .course-card-grid {
+        display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 258px), 1fr));
+        gap: 1.5rem; max-width: 1200px; margin: 0 auto;
+    }
+    .course-card {
+        display: flex; flex-direction: column;
+        padding: 1.6rem 1.55rem 1.5rem;
+        background: #fff; border: 1px solid var(--ea-card-border); border-radius: var(--ea-card-radius);
+        box-shadow: var(--ea-card-shadow);
+        transition: transform .28s cubic-bezier(.22, 1, .36, 1), box-shadow .28s ease, border-color .28s ease;
+    }
+    .course-card:hover {
+        transform: translateY(-7px); border-color: var(--ea-card-border-hover); box-shadow: var(--ea-card-shadow-hover);
+    }
+    .course-card__top { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1rem; }
+    .course-card__badge {
+        flex-shrink: 0; width: 46px; height: 46px; border-radius: 14px;
+        display: grid; place-items: center; font-family: var(--font-heading); font-weight: 800; font-size: 1.15rem; color: #fff;
+        background: linear-gradient(145deg, var(--ea-electric), var(--ea-midnight));
+        box-shadow: 0 8px 18px rgba(var(--ea-electric-rgb), .26);
+    }
+    .course-card__ages {
+        display: inline-flex; align-items: center; gap: .4rem; flex-shrink: 0;
+        padding: .34rem .7rem; border-radius: 999px; background: var(--ea-bg-subtle); color: var(--ea-steel);
+        font-size: .73rem; font-weight: 700;
+    }
+    .course-card__ages i { color: var(--ea-electric); font-size: .8rem; }
+    .course-card__title {
+        font-family: var(--font-heading); font-weight: 800; letter-spacing: var(--font-heading-spacing);
+        color: var(--ea-midnight); margin: 0 0 .5rem; font-size: 1.08rem; line-height: 1.25;
+    }
+    .course-card__desc { color: var(--ea-steel); font-size: .88rem; line-height: 1.6; margin: 0 0 1.15rem; flex: 1; }
+    .course-card__plans {
+        display: inline-flex; align-items: center; justify-content: center; gap: .45rem; width: 100%;
+        padding: .62rem 1rem; margin-bottom: .7rem; cursor: pointer;
+        border: 1.5px solid rgba(var(--ea-electric-rgb), .25); border-radius: var(--radius-sm);
+        background: rgba(var(--ea-electric-rgb), .05);
+        font-family: var(--font-heading); font-weight: 700; font-size: .85rem; color: var(--ea-electric);
+        transition: background .2s ease, border-color .2s ease, gap .2s ease;
+    }
+    .course-card__plans:hover { background: rgba(var(--ea-electric-rgb), .1); border-color: rgba(var(--ea-electric-rgb), .42); gap: .65rem; }
+    .course-card__plans i:last-child { font-size: 1.05rem; }
+    .course-card__actions { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-bottom: .9rem; }
+    .course-card__btn {
+        display: flex; align-items: center; justify-content: center; gap: .5rem;
+        border-radius: var(--radius-sm); padding: .62rem 1rem; font-size: .85rem; font-weight: 700;
+        font-family: inherit; cursor: pointer;
+        transition: transform .2s ease, box-shadow .2s ease, background .2s ease, color .2s ease, border-color .2s ease;
+    }
+    .course-card__btn--ghost { background: var(--ea-bg-subtle); color: var(--ea-electric); border: 1.5px solid var(--ea-card-border); }
+    .course-card__btn--ghost:hover { background: var(--ea-electric); border-color: var(--ea-electric); color: #fff; }
+    .course-card__btn--primary { background: var(--ea-electric); color: #fff; border: none; box-shadow: 0 4px 12px rgba(var(--ea-electric-rgb), .2); }
+    .course-card__btn--primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(var(--ea-electric-rgb), .32); background: var(--ea-electric-hover); }
+    .course-card .course-whatsapp-link { margin-top: auto; }
+
+    /* ---- Course detail (selected-category view) + empty state ---- */
+    .course-detail-section { background: var(--ea-bg-surface); padding: 4.5rem 1rem; border-top: 1px solid var(--ea-cloud); }
+    .course-empty { background: var(--ea-bg-surface); padding: 6rem 1rem; border-top: 1px solid var(--ea-cloud); }
+    .course-empty__inner { text-align: center; max-width: 500px; margin: 0 auto; }
+    .course-empty__icon {
+        display: inline-flex; align-items: center; justify-content: center; width: 88px; height: 88px;
+        background: var(--ea-bg-subtle); border-radius: var(--ea-card-radius); margin-bottom: 1.75rem;
+        border: 2px solid var(--ea-card-border); color: var(--ea-electric); font-size: 2.5rem;
+    }
+    .course-empty__title {
+        font-family: var(--font-heading); font-weight: 800; letter-spacing: var(--font-heading-spacing);
+        color: var(--ea-midnight); margin: 0 0 .75rem; font-size: 1.5rem;
+    }
+    .course-empty__text { color: var(--ea-steel); font-size: .95rem; line-height: 1.6; margin: 0; }
+</style>
+
+@code {
+    private string SelectedCategory = "";
+    private bool _scrollToList;
+
+    [Parameter, SupplyParameterFromQuery(Name = "cat")]
+    public string? Cat { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        // Deep-link: /courses?cat=Quran auto-selects that programme and scrolls to it.
+        if (!string.IsNullOrEmpty(Cat) && categories.ContainsKey(Cat) && SelectedCategory != Cat)
+        {
+            SelectedCategory = Cat;
+            _scrollToList = true;
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_scrollToList)
+        {
+            _scrollToList = false;
+            await JS.InvokeVoidAsync("smoothScrollToId", "course-list");
+        }
+    }
+
+    private void SelectCategory(string key)
+    {
+        var wasClosed = SelectedCategory != key;
+        SelectedCategory = wasClosed ? key : "";
+        if (wasClosed) _scrollToList = true;
+    }
+
+    // Enroll deep-link: pre-selects the programme type + specific course.
+    private string EnrollUrl(string courseName)
+    {
+        var type = SelectedCategory == "Quran" ? "Quran" : "Academic";
+        return $"/enroll?type={type}&course={Uri.EscapeDataString(courseName)}";
+    }
+
+    private static string CourseWhatsAppUrl(string courseName)
+    {
+        var text = Uri.EscapeDataString($"Assalam Alaikum, I want to ask about the {courseName} course at Zam Zam Academy.");
+        return $"https://wa.me/447396768961?text={text}";
+    }
+
+    private static readonly IReadOnlyDictionary<string, StaticCourseData.CategoryInfo> categories = StaticCourseData.CourseCategories;
+
+    private IReadOnlyList<StaticCourseData.CoursePageCourse> GetCourses()
+        => StaticCourseData.CoursePageCourses(SelectedCategory);
+}
+

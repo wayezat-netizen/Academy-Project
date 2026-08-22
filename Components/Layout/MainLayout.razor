@@ -1,0 +1,245 @@
+﻿@inherits LayoutComponentBase
+@implements IDisposable
+@inject NavigationManager Nav
+
+<div class="site-shell @(IsAdminLogin ? "login-only-shell" : (HasHero ? "has-hero" : "no-hero"))">
+    @if (!IsAdminLogin)
+    {
+    <header class="site-nav">
+        <div class="container-fluid site-nav-inner">
+            <nav class="navbar navbar-expand-lg">
+                <a class="navbar-brand" href="/">
+                    <span class="brand-text">Zam Zam <strong>Academy</strong></span>
+                </a>
+                <button class="navbar-toggler" type="button"
+                        data-bs-target="#mainNav" aria-controls="mainNav"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <i class="bi bi-list fs-4"></i>
+                </button>
+                <div class="collapse navbar-collapse" id="mainNav">
+                    <ul class="navbar-nav ms-auto align-items-lg-center gap-1">
+                        <li class="nav-item">
+                            <NavLink class="nav-link nav-pill" href="/" Match="NavLinkMatch.All">
+                                <i class="bi bi-house-fill me-1"></i>Home
+                            </NavLink>
+                        </li>
+                        <li class="nav-item">
+                            <NavLink class="nav-link nav-pill" href="/courses">
+                                <i class="bi bi-book-fill me-1"></i>Courses
+                            </NavLink>
+                        </li>
+                        <li class="nav-item">
+                            <NavLink class="nav-link nav-pill" href="/pricing">
+                                <i class="bi bi-cash-coin me-1"></i>Pricing
+                            </NavLink>
+                        </li>
+                        <li class="nav-item">
+                            <NavLink class="nav-link nav-pill" href="/about">
+                                <i class="bi bi-info-circle-fill me-1"></i>About
+                            </NavLink>
+                        </li>
+                        <li class="nav-item">
+                            <NavLink class="nav-link nav-pill" href="/teachers">
+                                <i class="bi bi-person-video3 me-1"></i>Teachers
+                            </NavLink>
+                        </li>
+                        <li class="nav-item">
+                            <NavLink class="nav-link nav-pill" href="/resources">
+                                <i class="bi bi-journal-text me-1"></i>Resources
+                            </NavLink>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link nav-pill" href="/#contact">
+                                <i class="bi bi-chat-dots-fill me-1"></i>Contact
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <NavLink class="nav-link nav-pill nav-cta-orange" href="/enroll">
+                                <i class="bi bi-pen-fill me-1"></i>Enroll Now
+                            </NavLink>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+        </div>
+    </header>
+    }
+
+    <main class="site-main">
+        <div class="page-transition" @key="CurrentPath">
+            @Body
+        </div>
+    </main>
+
+    @if (!IsAdminLogin)
+    {
+    <footer class="site-footer">
+        <div class="container-xl">
+            <div class="footer-trust">
+                <span class="footer-trust-item"><i class="bi bi-patch-check-fill"></i>Government-licensed academy</span>
+                <span class="footer-trust-item"><i class="bi bi-person-video3"></i>Qualified one-to-one tutors</span>
+                <span class="footer-trust-item"><i class="bi bi-clock-history"></i>Flexible timings, worldwide</span>
+            </div>
+            <div class="footer-grid">
+                <div class="footer-main">
+                    <div class="footer-brand mb-3">
+                        <i class="bi bi-mortarboard-fill me-2"></i>Zam Zam Academy
+                    </div>
+                    <p class="footer-desc">Live one-to-one Quran and academic tutoring for families who want flexible timings, trusted teachers, and clear progress.</p>
+                    <div class="footer-socials" aria-label="Social links">
+                        <a href="https://www.instagram.com/zamzamacademy" target="_blank" rel="noopener" aria-label="Zam Zam Academy Instagram">
+                            <i class="bi bi-instagram"></i>
+                        </a>
+                        <a href="https://www.facebook.com/zamzamacademy" target="_blank" rel="noopener" aria-label="Zam Zam Academy Facebook">
+                            <i class="bi bi-facebook"></i>
+                        </a>
+                        <a href="https://wa.me/447396768961" target="_blank" rel="noopener" aria-label="Zam Zam Academy WhatsApp">
+                            <i class="bi bi-whatsapp"></i>
+                        </a>
+                    </div>
+                </div>
+                <div>
+                    <p class="footer-heading">Explore</p>
+                    <a class="footer-link" href="/">Home</a>
+                    <a class="footer-link" href="/courses">Courses</a>
+                    <a class="footer-link" href="/pricing">Pricing</a>
+                    <a class="footer-link" href="/about">About</a>
+                    <a class="footer-link" href="/teachers">Teachers</a>
+                    <a class="footer-link" href="/resources">Resources</a>
+                    <a class="footer-link" href="/#contact">Contact</a>
+                </div>
+                <div>
+                    <p class="footer-heading">Start</p>
+                    <a class="footer-link" href="/enroll">Enroll Now</a>
+                    <a class="footer-link" href="/privacy">Privacy Policy</a>
+                    <a class="footer-link" href="/terms">Terms of Service</a>
+                    <a class="footer-link" href="/refund-policy">Refund Policy</a>
+                </div>
+                <div>
+                    <p class="footer-heading">Contact</p>
+                    <a class="footer-detail footer-contact-link" href="mailto:info@zamzamacademy.com"><i class="bi bi-envelope me-2"></i>info&#64;zamzamacademy.com</a>
+                    <a class="footer-detail footer-contact-link" href="tel:+447396768961"><i class="bi bi-telephone me-2"></i>+44 7396 768961</a>
+                    <p class="footer-detail"><i class="bi bi-geo-alt me-2"></i>Online — Worldwide</p>
+                    <a class="footer-cta" href="/enroll">
+                        Enroll Now <i class="bi bi-arrow-right-short"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>&copy; @DateTime.Now.Year Zam Zam Academy. All rights reserved.</span>
+                <span>Quran, O Level, A Level, and Grade 1-8 online tutoring.</span>
+            </div>
+        </div>
+    </footer>
+    }
+
+    <!-- Floating WhatsApp button -->
+    @if (!IsAdminLogin)
+    {
+    <a href="https://wa.me/447396768961"
+           target="_blank"
+           title="Chat with us on WhatsApp"
+           class="whatsapp-float"
+           style="position:fixed;bottom:24px;right:24px;background:#25D366;color:#fff;border-radius:50px;
+        padding:12px 20px;font-size:14px;font-weight:600;text-decoration:none;
+        box-shadow:0 4px 20px rgba(0,0,0,.2);z-index:9999;display:flex;align-items:center;gap:8px;">
+        <i class="bi bi-whatsapp" style="font-size:1.1rem;"></i> WhatsApp Us
+    </a>
+    }
+
+    <script>
+        (() => {
+            const targetFromClass = el => {
+                const token = [...el.classList].find(name => name.startsWith('to-'));
+                return token ? Number(token.replace('to-', '')) : 0;
+            };
+
+            const formatValue = value => value >= 10000 ? value.toLocaleString() : String(value);
+
+            const animateCounter = el => {
+                if (el.dataset.counted === 'true') return;
+
+                const target = targetFromClass(el);
+                if (!target) return;
+
+                el.dataset.counted = 'true';
+                el.classList.add('counted');
+
+                const prefix = el.dataset.prefix || '';
+                const suffix = el.dataset.suffix || '';
+                const duration = 1200;
+                const startTime = performance.now();
+
+                const tick = now => {
+                    const progress = Math.min((now - startTime) / duration, 1);
+                    const eased = 1 - Math.pow(1 - progress, 3);
+                    const value = Math.round(target * eased);
+                    el.textContent = `${prefix}${formatValue(value)}${suffix}`;
+                    if (progress < 1) requestAnimationFrame(tick);
+                };
+
+                requestAnimationFrame(tick);
+            };
+
+            const wireCounters = () => {
+                document.querySelectorAll('.count-up:not([data-counter-ready])').forEach(el => {
+                    el.dataset.counterReady = 'true';
+
+                    if ('IntersectionObserver' in window) {
+                        const observer = new IntersectionObserver(entries => {
+                            entries.forEach(entry => {
+                                if (entry.isIntersecting) {
+                                    animateCounter(entry.target);
+                                    observer.unobserve(entry.target);
+                                }
+                            });
+                        }, { threshold: 0.25 });
+
+                        observer.observe(el);
+                    } else {
+                        animateCounter(el);
+                    }
+                });
+            };
+
+            window.addEventListener('load', wireCounters);
+            document.addEventListener('DOMContentLoaded', wireCounters);
+            new MutationObserver(wireCounters).observe(document.body, { childList: true, subtree: true });
+            setTimeout(wireCounters, 250);
+        })();
+    </script>
+</div>
+
+@code {
+    private string CurrentPath = string.Empty;
+    private bool IsAdminLogin => CurrentPath.Equals("admin/login", StringComparison.OrdinalIgnoreCase);
+    private bool IsHome => string.IsNullOrEmpty(CurrentPath);
+
+    // Public pages open with a full-bleed navy hero, so the navbar overlays it
+    // transparently and transitions to glass on scroll. The bare /Error page has
+    // no hero, so the navbar renders in its solid glass state from the start.
+    private bool HasHero => !IsAdminLogin && !CurrentPath.Equals("Error", StringComparison.OrdinalIgnoreCase);
+
+    protected override void OnInitialized()
+    {
+        UpdateCurrentPath();
+        Nav.LocationChanged += OnLocationChanged;
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        UpdateCurrentPath(e.Location);
+        InvokeAsync(StateHasChanged);
+    }
+
+    private void UpdateCurrentPath(string? uri = null)
+    {
+        var absolute = uri ?? Nav.Uri;
+        CurrentPath = Nav.ToBaseRelativePath(absolute).Split('?', '#')[0];
+    }
+
+    public void Dispose()
+    {
+        Nav.LocationChanged -= OnLocationChanged;
+    }
+}

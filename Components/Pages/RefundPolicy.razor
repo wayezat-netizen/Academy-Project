@@ -1,0 +1,48 @@
+@page "/refund-policy"
+@inject NavigationManager Nav
+
+<PageTitle>Refund Policy - Zam Zam Academy</PageTitle>
+
+<section class="premium-page-hero policy-hero">
+    <div class="hero-glow one"></div>
+    <div class="hero-glow two"></div>
+    <div class="container-xl" style="position:relative;z-index:2;">
+        <div style="text-align:center;max-width:760px;margin:0 auto;">
+            <div class="hero-badge"><i class="bi bi-shield-check"></i> Parent-Friendly Policy</div>
+            <h1 class="premium-page-title">Refunds Kept Clear and Fair</h1>
+            <p class="premium-page-sub">Simple expectations for first paid classes, missed lessons, cancellations, and unused future classes.</p>
+            <div class="premium-hero-actions">
+                <button class="btn-hero-primary" @onclick='() => Nav.NavigateTo("/contact")'><i class="bi bi-chat-dots me-2"></i>Ask Admin</button>
+                <button class="btn-hero-ghost" @onclick='() => Nav.NavigateTo("/pricing")'><i class="bi bi-cash-coin me-2"></i>View Pricing</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="premium-page-section">
+    <div class="container-xl" style="max-width:920px;">
+        <div class="policy-content-card">
+            <article>
+                <i class="bi bi-patch-check-fill"></i>
+                <div>
+                    <h2>First Paid Class Guarantee</h2>
+                    <p>If you are not satisfied after your first paid class, contact us within 24 hours and we will refund that class in full.</p>
+                </div>
+            </article>
+            <article>
+                <i class="bi bi-calendar2-check-fill"></i>
+                <div>
+                    <h2>Missed Classes</h2>
+                    <p>If a teacher misses a confirmed class, Zam Zam Academy will reschedule it or credit the class back to your package.</p>
+                </div>
+            </article>
+            <article>
+                <i class="bi bi-pause-circle-fill"></i>
+                <div>
+                    <h2>Cancellations and Pauses</h2>
+                    <p>Please tell us early on WhatsApp if you need to pause or cancel classes. Unused future classes can be reviewed by the admin team.</p>
+                </div>
+            </article>
+        </div>
+    </div>
+</section>

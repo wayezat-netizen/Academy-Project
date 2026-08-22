@@ -1,0 +1,52 @@
+@page "/privacy"
+
+<PageTitle>Privacy Policy - Zam Zam Academy</PageTitle>
+
+<section class="premium-page-hero policy-hero">
+    <div class="hero-glow one"></div>
+    <div class="hero-glow two"></div>
+    <div class="container-xl" style="position:relative;z-index:2;">
+        <div style="text-align:center;max-width:780px;margin:0 auto;">
+            <div class="hero-badge"><i class="bi bi-shield-lock-fill"></i> Privacy Policy</div>
+            <h1 class="premium-page-title">Your Family's Information Stays Protected</h1>
+            <p class="premium-page-sub">We collect only the details needed to arrange trials, assign tutors, manage classes, and contact parents about learning support.</p>
+        </div>
+    </div>
+</section>
+
+<section class="premium-page-section">
+    <div class="container-xl policy-layout">
+        <aside class="policy-summary-card">
+            <span>Last updated</span>
+            <strong>June 2026</strong>
+            <p>Questions about privacy or deletion requests can be sent to info@zamzamacademy.com.</p>
+        </aside>
+
+        <div class="policy-content-card">
+            @foreach (var item in privacyItems)
+            {
+                <article>
+                    <i class="bi @item.Icon"></i>
+                    <div>
+                        <h2>@item.Title</h2>
+                        <p>@item.Text</p>
+                    </div>
+                </article>
+            }
+        </div>
+    </div>
+</section>
+
+@code {
+    private record PolicyItem(string Icon, string Title, string Text);
+
+    private readonly List<PolicyItem> privacyItems = new()
+    {
+        new("bi-person-vcard-fill", "Information We Collect", "We may collect the student's name, parent name, email address, WhatsApp number, country, city, age, course interest, preferred timing, tutor preference, and admin notes related to support."),
+        new("bi-calendar-check-fill", "How We Use Information", "We use this information to contact parents, arrange free trials, assign tutors, send class links, manage enrollments, and provide student support."),
+        new("bi-envelope-check-fill", "Communication", "We may contact you through email or WhatsApp about trial confirmation, class schedules, tutor assignment, payment follow-up, or important service updates."),
+        new("bi-database-lock", "Data Storage", "Student and parent details are stored in the website database for admin operations. Access is intended for authorized academy administration only."),
+        new("bi-share-fill", "Sharing", "We do not sell parent or student data. Relevant class details may be shared with an assigned tutor only when needed to deliver the class."),
+        new("bi-trash3-fill", "Deletion Requests", "Parents can request correction or deletion of their information by contacting info@zamzamacademy.com. Some records may be kept temporarily where required for service records or dispute handling.")
+    };
+}

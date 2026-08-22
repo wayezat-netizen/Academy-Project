@@ -1,0 +1,121 @@
+@page "/admin/tutors/{Id:int}"
+@layout AdminLayout
+@inherits ZamZamAcademy.Components.AdminPageBase
+@inject TutorService TutorSvc
+@inject EnrollmentService EnrollSvc
+@inject TrialService TrialSvc
+
+<PageTitle>Tutor Details — Zam Zam Academy Admin</PageTitle>
+
+@if (loading)
+{
+    <SkeletonLoader Items="4" GridClass="cards" />
+}
+else if (tutor is null)
+{
+    <div class="empty-state"><i class="bi bi-person-x"></i><h5>Tutor not found</h5><p>This tutor profile may have been deleted.</p></div>
+}
+else
+{
+    <div class="page-heading page-accent tutors">
+        <div>
+            <h4 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:1.65rem;font-weight:750;margin:0 0 .45rem;">@tutor.Name</h4>
+            <p>@tutor.Specialty tutor · @tutor.Status</p>
+        </div>
+        <button class="btn-admin-refresh" @onclick='() => Nav.NavigateTo("/admin/tutors")'><i class="bi bi-arrow-left me-2"></i>Back</button>
+    </div>
+
+    <section class="admin-panel-card">
+        <div style="display:grid;grid-template-columns:220px 1fr;gap:1.2rem;align-items:start;">
+            <div style="background:linear-gradient(135deg,var(--ea-electric),var(--ea-cyan));color:#fff;border-radius:.85rem;padding:1.5rem;text-align:center;">
+                <div style="width:74px;height:74px;border-radius:50%;background:rgba(255,255,255,.18);display:inline-flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:800;margin-bottom:.8rem;">@Initial(tutor.Name)</div>
+                <h5 style="margin:0;font-weight:800;">@tutor.Name</h5>
+                <div style="font-size:.82rem;opacity:.86;margin-top:.25rem;">@tutor.Specialty · @tutor.Gender</div>
+                <span class="status-pill @TutorStatusCss(tutor.Status)" style="margin-top:1rem;background:#fff;">@tutor.Status</span>
+            </div>
+            <div>
+                <div class="admin-mini-stats">
+                    <div><strong>@assignedEnrollments.Count</strong><span>Enrollments</span></div>
+                    <div><strong>@assignedTrials.Count</strong><span>Trials</span></div>
+                    <div><strong>@assignedEnrollments.Count(e => e.Status == "Active")</strong><span>Active Students</span></div>
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.8rem;">
+                    @foreach (var item in TutorInfo())
+                    {
+                        <div style="background:#F7FAFF;border:1px solid #D7E5FF;border-radius:.75rem;padding:.85rem;">
+                            <span style="display:block;color:#678CA4;font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;">@item.Label</span>
+                            <strong style="display:block;color:#203246;margin-top:.2rem;word-break:break-word;">@item.Value</strong>
+                        </div>
+                    }
+                </div>
+                @if (!string.IsNullOrWhiteSpace(tutor.Notes))
+                {
+                    <div style="margin-top:1rem;background:#F7FAFF;border:1px solid #D7E5FF;border-radius:.75rem;padding:1rem;color:var(--ea-steel);">@tutor.Notes</div>
+                }
+            </div>
+        </div>
+    </section>
+
+    <div class="admin-tab-strip" style="margin-top:1rem;">
+        <button class="admin-tab @(tab == "Enrollments" ? "active" : "")" @onclick='() => tab = "Enrollments"'>Enrollments <span>@assignedEnrollments.Count</span></button>
+        <button class="admin-tab @(tab == "Trials" ? "active" : "")" @onclick='() => tab = "Trials"'>Trials <span>@assignedTrials.Count</span></button>
+    </div>
+
+    <section class="admin-panel-card">
+        @if (tab == "Enrollments")
+        {
+            @if (assignedEnrollments.Count == 0) { <div class="empty-state"><h5>No assigned enrollments</h5><p>Assigned students will appear here.</p></div> }
+            else
+            {
+                foreach (var e in assignedEnrollments)
+                {
+                    <button class="admin-alert" style="width:100%;text-align:left;" @onclick='() => Nav.NavigateTo($"/admin/enrollments/{e.Id}")'>
+                        <i class="bi bi-person-circle"></i><div><strong>@e.StudentName</strong><span>@e.SelectedCourse · @e.Status</span></div>
+                    </button>
+                }
+            }
+        }
+        else
+        {
+            @if (assignedTrials.Count == 0) { <div class="empty-state"><h5>No assigned trials</h5><p>Trial classes handled by this tutor will appear here.</p></div> }
+            else
+            {
+                foreach (var t in assignedTrials)
+                {
+                    <button class="admin-alert" style="width:100%;text-align:left;" @onclick='() => Nav.NavigateTo($"/admin/trials/{t.Id}")'>
+                        <i class="bi bi-calendar2-check"></i><div><strong>@t.StudentName</strong><span>@t.CourseOfInterest · @t.Status</span></div>
+                    </button>
+                }
+            }
+        }
+    </section>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+    private Tutor? tutor;
+    private List<Enrollment> assignedEnrollments = new();
+    private List<TrialRequest> assignedTrials = new();
+    private bool loading = true;
+    private string tab = "Enrollments";
+
+    protected override Task OnInitializedAsync() => RunAuthorizedLoadAsync(async ct =>
+    {
+        tutor = await TutorSvc.GetByIdAsync(Id, ct);
+        assignedEnrollments = (await EnrollSvc.GetAllAsync(ct)).Where(e => e.AssignedTutorId == Id).ToList();
+        assignedTrials = (await TrialSvc.GetAllAsync(ct)).Where(t => t.AssignedTutorId == Id).ToList();
+    }, () => loading = true, () => loading = false);
+
+    private static string Display(string? value) => AppHelpers.Display(value, "Not set");
+    private static string Initial(string? value) => string.IsNullOrWhiteSpace(value) ? "T" : value.Trim()[0].ToString().ToUpperInvariant();
+    private IEnumerable<(string Label, string Value)> TutorInfo()
+    {
+        if (tutor is null) yield break;
+        yield return ("Email", Display(tutor.Email));
+        yield return ("WhatsApp", Display(tutor.WhatsAppNumber));
+        yield return ("Timezone", Display(tutor.Timezone));
+        yield return ("Created", AppHelpers.FormatLocal(tutor.CreatedAt));
+    }
+
+    private static string TutorStatusCss(string? status) => UiCss.TutorStatus(status);
+}

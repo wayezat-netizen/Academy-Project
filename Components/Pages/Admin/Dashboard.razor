@@ -1,0 +1,408 @@
+﻿@page "/admin/dashboard"
+@layout AdminLayout
+@inherits ZamZamAcademy.Components.AdminPageBase
+@inject EnrollmentService EnrollSvc
+@inject TrialService TrialSvc
+
+<PageTitle>Dashboard — Zam Zam Academy Admin</PageTitle>
+
+<style>
+    .stat-card {
+        background: rgba(255,255,255,.94);
+        border: 1px solid #D7E5FF;
+        border-radius: .85rem;
+        padding: 1.45rem;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 2px 10px rgba(10, 22, 40, 0.035);
+    }
+    
+        .stat-card:hover {
+            border-color: #B8CFFE;
+            box-shadow: 0 8px 22px rgba(10, 22, 40, 0.06);
+            transform: translateY(-2px);
+        }
+    
+    .stat-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1rem;
+    }
+    
+    .stat-card-value {
+        font-size: 2rem;
+        font-weight: 750;
+        color: var(--ea-midnight);
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        line-height: 1;
+        margin-bottom: 0.75rem;
+    }
+    
+    .stat-card-label {
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--ea-steel);
+    }
+    
+    .stat-card-detail {
+        font-size: 0.8rem;
+        color: var(--ea-steel);
+        margin-top: .75rem;
+    }
+    
+    .stat-card-link {
+        display: inline-block;
+        margin-top: 1rem;
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--ea-electric);
+        text-decoration: none;
+        transition: color 0.2s ease;
+    }
+    
+        .stat-card-link:hover {
+            color: var(--ea-electric-hover);
+        }
+    
+    .quick-action {
+        background: #fff;
+        border: 1px solid #D7E5FF;
+        border-radius: .85rem;
+        padding: 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+        text-decoration: none;
+        color: var(--ea-midnight);
+        transition: all 0.25s ease;
+    }
+    
+        .quick-action:hover {
+            border-color: #B8CFFE;
+            box-shadow: 0 8px 22px rgba(10, 22, 40, 0.06);
+            transform: translateY(-2px);
+        }
+    
+    .stat-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 0.7rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.18rem;
+        flex-shrink: 0;
+    }
+</style>
+
+@if (loading)
+{
+    <SkeletonLoader Items="6" GridClass="cards" />
+}
+else
+{
+    <div class="admin-dashboard-redesign">
+    <div class="admin-welcome-panel">
+        <div>
+            <span class="admin-kicker"><i class="bi bi-broadcast-pin"></i> Admin Command Center</span>
+            <h2>Welcome back, Mr Wayez</h2>
+            <p>Focus first on pending trials, missing Meet links, and enrollments waiting for review.</p>
+        </div>
+        <div class="welcome-metrics">
+            <span><strong>@alertCount</strong> attention</span>
+            <span><strong>@conversionRate%</strong> conversion</span>
+            <span><strong>@activeStudents</strong> active</span>
+        </div>
+    </div>
+
+    <div class="page-heading page-accent dashboard">
+        <div>
+            <h4 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:1.65rem;font-weight:750;margin:0 0 .45rem;">Dashboard</h4>
+            <p style="color:var(--ea-steel);margin:0;">Real-time overview of Zam Zam Academy operations.</p>
+        </div>
+        <button class="btn-admin-refresh" @onclick="Load" style="padding:.625rem 1.25rem;border-radius:.75rem;">
+            <i class="bi bi-arrow-clockwise me-2"></i>Refresh
+        </button>
+    </div>
+
+    <!-- KPI Stat Cards -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1rem;margin-bottom:1.75rem;">
+        <div class="stat-card stat-total">
+            <div class="stat-card-header">
+                <div>
+                    <div class="stat-card-label">Total Enrollments</div>
+                    <div class="stat-card-value">@totalEnroll</div>
+                </div>
+                <div class="stat-icon" style="background:var(--ea-bg-subtle);color:var(--ea-electric);">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+            </div>
+            <div class="stat-card-detail">Quran: <strong>@quranCount</strong> · Academic: <strong>@academicCount</strong></div>
+            <div class="stat-card-detail">Active: <strong>@activeStudents</strong> · This month: <strong>@newEnrollmentsThisMonth</strong></div>
+            <a href="/admin/enrollments" class="stat-card-link">View all →</a>
+        </div>
+
+        <div class="stat-card stat-trials">
+            <div class="stat-card-header">
+                <div>
+                    <div class="stat-card-label">Trial Requests</div>
+                    <div class="stat-card-value">@totalTrials</div>
+                </div>
+                <div class="stat-icon" style="background:rgba(0,184,204,.1);color:var(--ea-cyan);">
+                    <i class="bi bi-calendar-check-fill"></i>
+                </div>
+            </div>
+            <div class="stat-card-detail">Converted: <strong>@convertedTrials</strong> · Closed/Not interested: <strong>@inactiveTrials</strong></div>
+            <a href="/admin/trials" class="stat-card-link">View all →</a>
+        </div>
+
+        <div class="stat-card stat-pending">
+            <div class="stat-card-header">
+                <div>
+                    <div class="stat-card-label">Pending Trials</div>
+                    <div class="stat-card-value">@pendingTrials</div>
+                </div>
+                <div class="stat-icon" style="background:var(--ea-bg-surface);color:var(--ea-cloud);">
+                    <i class="bi bi-hourglass-split"></i>
+                </div>
+            </div>
+            <div class="stat-card-detail">Only requests still waiting for action.</div>
+            <a href="/admin/trials" class="stat-card-link">Review →</a>
+        </div>
+
+        <div class="stat-card stat-active">
+            <div class="stat-card-header">
+                <div>
+                    <div class="stat-card-label">Active Students</div>
+                    <div class="stat-card-value">@activeStudents</div>
+                </div>
+                <div class="stat-icon" style="background:rgba(0,184,204,.1);color:var(--ea-cyan);">
+                    <i class="bi bi-person-check-fill"></i>
+                </div>
+            </div>
+            <div class="stat-card-detail">Quran: <strong>@activeQuran</strong> · Academic: <strong>@activeAcademic</strong></div>
+            <div class="stat-card-detail">From trial: <strong>@activeFromTrial</strong> · Direct: <strong>@directActive</strong></div>
+            <a href="/admin/enrollments" class="stat-card-link">Manage →</a>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem;margin-bottom:1.75rem;">
+        <a href="/admin/enrollments" class="quick-action">
+            <div class="stat-icon" style="background:var(--ea-bg-subtle);color:var(--ea-electric);">
+                <i class="bi bi-people-fill"></i>
+            </div>
+            <div style="flex:1;">
+                <strong style="display:block;font-size:1rem;margin-bottom:.25rem;">Manage Enrollments</strong>
+                <span style="font-size:.85rem;color:var(--ea-steel);">View and update all @totalEnroll student enrollments</span>
+            </div>
+            <i class="bi bi-chevron-right" style="color:var(--ea-steel);font-size:1.25rem;"></i>
+        </a>
+        <a href="/admin/trials" class="quick-action">
+            <div class="stat-icon" style="background:rgba(0,184,204,.1);color:var(--ea-cyan);">
+                <i class="bi bi-calendar2-check-fill"></i>
+            </div>
+            <div style="flex:1;">
+                <strong style="display:block;font-size:1rem;margin-bottom:.25rem;">Trial Requests</strong>
+                <span style="font-size:.85rem;color:var(--ea-steel);">@pendingTrials pending · @convertedTrials converted</span>
+            </div>
+            <i class="bi bi-chevron-right" style="color:var(--ea-steel);font-size:1.25rem;"></i>
+        </a>
+    </div>
+
+
+    <!-- Admin Alerts + Funnel -->
+    <div class="admin-dashboard-grid">
+        <section class="admin-panel-card">
+            <div class="admin-panel-title">
+                <span><i class="bi bi-exclamation-diamond-fill"></i> Admin Alerts</span>
+                <small>@alertCount action(s)</small>
+            </div>
+            @if (alertCount == 0)
+            {
+                <div class="admin-alert success"><i class="bi bi-check-circle-fill"></i><div><strong>All clear</strong><span>No urgent admin actions right now.</span></div></div>
+            }
+            else
+            {
+                @if (pendingTrials > 0)
+                {
+                    <a class="admin-alert" href="/admin/trials"><i class="bi bi-hourglass-split"></i><div><strong>@pendingTrials pending trial(s)</strong><span>Waiting for review or approval.</span></div></a>
+                }
+                @if (missingMeetLinks > 0)
+                {
+                    <a class="admin-alert warning" href="/admin/trials"><i class="bi bi-camera-video-off-fill"></i><div><strong>@missingMeetLinks missing Meet link(s)</strong><span>Approved trials should have joining links.</span></div></a>
+                }
+                @if (pendingReviews > 0)
+                {
+                    <a class="admin-alert" href="/admin/enrollments"><i class="bi bi-person-lines-fill"></i><div><strong>@pendingReviews enrollment(s) pending review</strong><span>Activate or update their status.</span></div></a>
+                }
+                @if (needsFollowUp > 0)
+                {
+                    <a class="admin-alert gold" href="/admin/trials"><i class="bi bi-chat-dots-fill"></i><div><strong>@needsFollowUp need follow-up</strong><span>Trial completed but not yet enrolled.</span></div></a>
+                }
+            }
+        </section>
+
+        <section class="admin-panel-card">
+            <div class="admin-panel-title">
+                <span><i class="bi bi-funnel-fill"></i> Enrollment Funnel</span>
+                <small>@conversionRate% conversion</small>
+            </div>
+            <div class="funnel-row"><span>Pending</span><strong>@pendingTrials</strong><div><i style="width:@FunnelWidth(pendingTrials)%"></i></div></div>
+            <div class="funnel-row"><span>Approved</span><strong>@approvedTrials</strong><div><i style="width:@FunnelWidth(approvedTrials)%"></i></div></div>
+            <div class="funnel-row"><span>Completed</span><strong>@completedTrials</strong><div><i style="width:@FunnelWidth(completedTrials)%"></i></div></div>
+            <div class="funnel-row"><span>Enrolled</span><strong>@convertedTrials</strong><div><i style="width:@FunnelWidth(convertedTrials)%"></i></div></div>
+        </section>
+    </div>
+
+    <div class="admin-mini-stats dashboard-mini-stats">
+        <div><strong>@todaysTrials</strong><span>Trials Today</span></div>
+        <div><strong>@todaysEnrollments</strong><span>Enrollments Today</span></div>
+        <div><strong>@thisWeekTrials</strong><span>Trials This Week</span></div>
+        <div><strong>@newEnrollmentsThisMonth</strong><span>New This Month</span></div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="admin-panel-card">
+        <h5 style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:750;color:var(--ea-midnight);margin:0 0 1.25rem;font-size:1rem;">
+            <i class="bi bi-clock-history me-2" style="color:var(--ea-electric);"></i>Recent Activity
+        </h5>
+        @if (recentActivity.Count == 0)
+        {
+            <p style="color:var(--ea-steel);font-size:.9rem;margin:0;text-align:center;padding:2rem;">No activity yet.</p>
+        }
+        else
+        {
+            <div style="display:flex;flex-direction:column;gap:0;">
+                @foreach (var item in recentActivity)
+                {
+                    <div style="display:flex;align-items:center;gap:1rem;padding:1rem 0;border-bottom:1px solid var(--ea-bg-surface);transition:background .2s ease;"
+                         onmouseover="this.style.background='var(--ea-bg-subtle)';this.style.borderRadius='.5rem';"
+                         onmouseout="this.style.background='transparent';this.style.borderRadius='0';">
+                        <div style="width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem;flex-shrink:0;background:@(item.Type == "Enrollment" ? "var(--ea-bg-subtle)" : "rgba(0,184,204,.1)");color:@(item.Type == "Enrollment" ? "var(--ea-electric)" : "var(--ea-cyan)");">@Initial(item.Name)</div>
+                        <div style="flex:1;">
+                            <div style="font-weight:700;color:var(--ea-midnight);font-size:.95rem;">@item.Name</div>
+                            <div style="font-size:.8rem;color:var(--ea-steel);">@item.Type · @item.Detail · @item.Country</div>
+                        </div>
+                        <span style="display:inline-block;border-radius:999px;padding:.25rem .8rem;font-size:.75rem;font-weight:600;background:@GetStatusBg(item.Status);color:@GetStatusColor(item.Status);">@item.Status</span>
+                        <span style="font-size:.8rem;color:var(--ea-steel);min-width:80px;text-align:right;">@TimeAgo(item.Date)</span>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+    </div>
+}
+
+@code {
+    private int totalEnroll, totalTrials, pendingTrials, activeStudents;
+    private int quranCount, academicCount, activeQuran, activeAcademic;
+    private int activeFromTrial, directActive, convertedTrials, inactiveTrials, newEnrollmentsThisMonth;
+    private int approvedTrials, completedTrials, followUpTrials, missingMeetLinks, pendingReviews, needsFollowUp;
+    private int todaysTrials, todaysEnrollments, thisWeekTrials, alertCount, conversionRate;
+    private bool loading = true;
+
+    private record ActivityItem(string Type, string Name, string Detail, string Country, string Status, DateTime Date);
+    private List<ActivityItem> recentActivity = new();
+
+    protected override Task OnInitializedAsync() => Load();
+
+    private Task Load()
+    {
+        return RunAuthorizedLoadAsync(async ct =>
+        {
+            var enrollments = await EnrollSvc.GetAllAsync(ct);
+            var trials = await TrialSvc.GetAllAsync(ct);
+            var now = DateTime.UtcNow;
+            var monthStart = new DateTime(now.Year, now.Month, 1);
+            var weekStart = now.Date.AddDays(-((int)now.DayOfWeek));
+
+            totalEnroll = enrollments.Count;
+            totalTrials = trials.Count;
+
+            activeStudents = enrollments.Count(e => IsActive(e.Status));
+            quranCount = enrollments.Count(e => IsQuran(e.CourseType));
+            academicCount = enrollments.Count(e => IsAcademic(e.CourseType));
+            activeQuran = enrollments.Count(e => IsActive(e.Status) && IsQuran(e.CourseType));
+            activeAcademic = enrollments.Count(e => IsActive(e.Status) && IsAcademic(e.CourseType));
+            activeFromTrial = enrollments.Count(e => IsActive(e.Status) && e.CameFromTrial);
+            directActive = Math.Max(0, activeStudents - activeFromTrial);
+            newEnrollmentsThisMonth = enrollments.Count(e => e.EnrolledAt >= monthStart);
+
+            pendingTrials = trials.Count(t => IsStatus(t.Status, AppConstants.TrialStatus.Pending));
+            approvedTrials = trials.Count(t => IsStatus(t.Status, AppConstants.TrialStatus.Approved));
+            completedTrials = trials.Count(t => IsStatus(t.Status, AppConstants.TrialStatus.TrialCompleted));
+            followUpTrials = trials.Count(t => IsStatus(t.Status, AppConstants.TrialStatus.FollowUpSent));
+            convertedTrials = trials.Count(t => IsStatus(t.Status, AppConstants.TrialStatus.Enrolled));
+            inactiveTrials = trials.Count(t => IsStatus(t.Status, AppConstants.TrialStatus.Closed) || IsStatus(t.Status, AppConstants.TrialStatus.NotInterested));
+            missingMeetLinks = trials.Count(t =>
+                (IsStatus(t.Status, AppConstants.TrialStatus.Approved) || IsStatus(t.Status, AppConstants.TrialStatus.Scheduled)) &&
+                string.IsNullOrWhiteSpace(t.MeetLink));
+            pendingReviews = enrollments.Count(e => IsStatus(e.Status, AppConstants.EnrollmentStatus.PendingReview));
+            needsFollowUp = completedTrials;
+            todaysTrials = trials.Count(t => t.RequestedAt.ToUniversalTime().Date == now.Date);
+            todaysEnrollments = enrollments.Count(e => e.EnrolledAt.ToUniversalTime().Date == now.Date);
+            thisWeekTrials = trials.Count(t => t.RequestedAt.ToUniversalTime() >= weekStart);
+            alertCount = pendingTrials + missingMeetLinks + pendingReviews + needsFollowUp;
+            conversionRate = totalTrials == 0 ? 0 : (int)Math.Round((double)convertedTrials / totalTrials * 100);
+
+            var enrollItems = enrollments.Select(e =>
+                new ActivityItem(
+                    "Enrollment",
+                    SafeName(e.StudentName),
+                    string.IsNullOrWhiteSpace(e.SelectedCourse) ? e.Subject : e.SelectedCourse,
+                    string.IsNullOrWhiteSpace(e.CourseType) ? e.Country : e.CourseType,
+                    e.Status,
+                    e.EnrolledAt));
+
+            var trialItems = trials
+                .Where(t => !IsStatus(t.Status, AppConstants.TrialStatus.Closed) && !IsStatus(t.Status, AppConstants.TrialStatus.NotInterested))
+                .Select(t =>
+                    new ActivityItem(
+                        "Trial",
+                        SafeName(t.StudentName),
+                        t.CourseOfInterest ?? "Trial Request",
+                        "Trial",
+                        t.Status ?? AppConstants.TrialStatus.Pending,
+                        t.RequestedAt));
+
+            recentActivity = enrollItems
+                .Concat(trialItems)
+                .Where(x => x.Date.ToUniversalTime() >= now.AddDays(-1))
+                .OrderByDescending(x => x.Date)
+                .Take(10)
+                .ToList();
+        },
+        () => loading = true,
+        () => loading = false);
+    }
+
+    private static bool IsActive(string? status) => IsStatus(status, AppConstants.EnrollmentStatus.Active);
+    private static bool IsQuran(string? type) => AppHelpers.IsQuranCourse(type);
+    private static bool IsAcademic(string? type) => AppHelpers.IsAcademicCourse(type);
+    private static bool IsStatus(string? value, string expected)
+        => AppHelpers.Same(value, expected);
+
+    private static string SafeName(string? name)
+        => AppHelpers.Display(name, "Student");
+
+    private static string Initial(string? value)
+        => string.IsNullOrWhiteSpace(value) ? "S" : value.Trim()[0].ToString().ToUpperInvariant();
+
+    private int FunnelWidth(int value)
+    {
+        var max = new[] { pendingTrials, approvedTrials, completedTrials, convertedTrials }.DefaultIfEmpty(1).Max();
+        if (max <= 0 || value <= 0) return 4;
+        return Math.Clamp((int)Math.Round((double)value / max * 100), 8, 100);
+    }
+
+    private string TimeAgo(DateTime dt) => AppHelpers.TimeAgo(dt);
+
+    private string GetStatusBg(string? s) => UiCss.StatusBg(s);
+    
+    private string GetStatusColor(string? s) => UiCss.StatusColor(s);
+}

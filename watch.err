@@ -1,0 +1,14 @@
+dotnet watch 🔥 Hot reload enabled. For a list of supported edits, see https://aka.ms/dotnet/hot-reload.
+dotnet watch 💡 Press Ctrl+R to restart.
+dotnet watch ⌚ Loading projects ...
+dotnet watch ⌚ Loaded 1 project(s) in 0.6s.
+dotnet watch ⌚ Waiting for changes
+dotnet watch ⌚ File updated: .\edova.db
+dotnet watch ⌚ No managed code changes to apply.
+dotnet watch ⌚ Files updated: .\watch.log, .\watch.err
+dotnet watch ⌚ No managed code changes to apply.
+dotnet watch ⌚ File updated: .\Semester Project 2026 VP.csproj
+dotnet watch ⌚ Loading projects ...
+dotnet watch ⌚ Loaded 1 project(s) in 0.6s.
+dotnet watch 🔥 Restart is needed to apply the changes.
+dotnet watch ❌ [Semester Project 2026 VP (net10.0)] E:\University\Projects\Visual Studio\Semester Project 2026 VP\Semester Project 2026 VP\obj\Debug\net10.0\Semester Project 2026 VP.AssemblyInfo.cs(13,1): error ENC0021: Adding attribute requires restarting the application.

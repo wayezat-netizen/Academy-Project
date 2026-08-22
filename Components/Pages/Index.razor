@@ -1,0 +1,717 @@
+@page "/"
+@layout MainLayout
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+
+<PageTitle>Zam Zam Academy — Quran, Islamic & Academic Tutoring</PageTitle>
+
+<!-- ═══════════════════════════ 1. HERO ═══════════════════════════ -->
+<section class="zz-hero">
+    <div class="img-ph zz-hero-media">
+        <span class="img-ph-label"><i class="bi bi-image"></i> Hero Image</span>
+    </div>
+    <div class="zz-hero-overlay"></div>
+    <div class="zz-hero-deco" aria-hidden="true">
+        <div class="zz-hero-dots"></div>
+        <span class="zz-blob zz-blob--a"></span>
+        <span class="zz-blob zz-blob--b"></span>
+        <span class="zz-blob zz-blob--c"></span>
+    </div>
+    <div class="zz-hero-inner reveal">
+        <span class="zz-eyebrow zz-eyebrow--light">
+            <span class="zz-eyebrow-dot"></span>
+            UK-Based &middot; Government-Licensed &middot; Open 24/7
+        </span>
+        <h1 class="zz-hero-title">
+            Learn <span class="zz-hero-hl">Quran &amp; Arabic</span><br />
+            with a tutor who plans around you
+        </h1>
+        <p class="zz-hero-sub">
+            Experienced tutors guide you step by step with a structured, personalised plan.
+            Start with a completely free trial before you commit to anything.
+        </p>
+        <div class="zz-hero-actions">
+            <button class="zz-btn zz-btn--primary" @onclick='() => Nav.NavigateTo("/enroll")'>
+                <i class="bi bi-calendar-check"></i> Enroll Now
+            </button>
+            <button class="zz-btn zz-btn--outline-light" @onclick='() => Nav.NavigateTo("/pricing")'>
+                <i class="bi bi-cash-coin"></i> View Plans &amp; Pricing
+            </button>
+        </div>
+        <ul class="zz-hero-trust" aria-label="Why families choose Zam Zam Academy">
+            <li><i class="bi bi-patch-check-fill"></i> Government-licensed</li>
+            <li><i class="bi bi-gift-fill"></i> Free trial lesson</li>
+            <li><i class="bi bi-clock-fill"></i> Available 24/7</li>
+        </ul>
+    </div>
+</section>
+
+<!-- ═══════════════════════ FEATURED COURSES ═══════════════════════ -->
+<section class="zz-section zz-white">
+    <div class="zz-container">
+        <div class="zz-head reveal">
+            <span class="zz-eyebrow">Our Courses</span>
+            <h2 class="zz-h2">Featured courses for every learner</h2>
+        </div>
+        <div class="zz-courses-grid reveal">
+            @foreach (var c in featuredCourses)
+            {
+                <a class="zz-card zz-course" href="/courses">
+                    <span class="zz-badge"><i class="bi @c.Icon"></i></span>
+                    <h3>@c.Name</h3>
+                    <span class="zz-course-go">Explore <i class="bi bi-arrow-right-short"></i></span>
+                </a>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════ 2. INTRO / PHOTO COLLAGE ═══════════════════ -->
+<section class="zz-section zz-tint">
+    <div class="zz-container">
+        <div class="zz-split">
+            <div class="zz-collage reveal">
+                <div class="img-ph zz-collage-back">
+                    <span class="img-ph-label"><i class="bi bi-image"></i> Image</span>
+                </div>
+                <div class="img-ph zz-collage-front">
+                    <span class="img-ph-label"><i class="bi bi-image"></i> Image</span>
+                </div>
+            </div>
+            <div class="zz-intro-text reveal">
+                <span class="zz-eyebrow">About the Academy</span>
+                <h2 class="zz-h2">A UK-based institute built around every student</h2>
+                <p class="zz-lead">
+                    Zam Zam Academy offers Quran, Islamic, and academic courses through live
+                    one-to-one online sessions. We're open 24/7, so you can learn at a time that
+                    genuinely fits your day &mdash; wherever you are in the world.
+                </p>
+                <button class="zz-btn zz-btn--primary" @onclick='() => Nav.NavigateTo("/courses")'>
+                    Explore All Courses <i class="bi bi-arrow-right-short"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════ 3. WHY CHOOSE US ═══════════════════════ -->
+<section class="zz-section zz-white">
+    <div class="zz-container">
+        <div class="zz-head reveal">
+            <span class="zz-eyebrow">Why Choose Us</span>
+            <h2 class="zz-h2">Personal, flexible &amp; reliable learning</h2>
+        </div>
+        <div class="zz-split zz-split--wide">
+            <div class="img-ph zz-why-media reveal">
+                <span class="img-ph-label"><i class="bi bi-image"></i> Image</span>
+            </div>
+            <div class="zz-why-grid reveal">
+                @foreach (var w in whyChoose)
+                {
+                    <article class="zz-card zz-feature">
+                        <span class="zz-badge"><i class="bi @w.Icon"></i></span>
+                        <div>
+                            <h3>@w.Title</h3>
+                            <p>@w.Text</p>
+                        </div>
+                    </article>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════ 4. CORE VALUES ═══════════════════════ -->
+<section class="zz-section zz-tint zz-values">
+    <div class="zz-container">
+        <div class="zz-head reveal">
+            <span class="zz-eyebrow">Our Foundation</span>
+            <h2 class="zz-h2">The values every class is built on</h2>
+        </div>
+        <div class="zz-values-row reveal">
+            @foreach (var v in coreValues)
+            {
+                <div class="zz-value">
+                    <span class="zz-badge zz-badge--lg"><i class="bi @v.Icon"></i></span>
+                    <span class="zz-value-label">@v.Label</span>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════ 5. STEPS TO GET STARTED ═══════════════════ -->
+<section class="zz-section zz-white">
+    <div class="zz-container">
+        <div class="zz-head reveal">
+            <span class="zz-eyebrow">Getting Started</span>
+            <h2 class="zz-h2">Three simple steps to your first class</h2>
+        </div>
+        <div class="zz-timeline reveal">
+            @foreach (var (step, idx) in steps.Select((s, i) => (s, i)))
+            {
+                <div class="zz-step @(idx % 2 == 0 ? "zz-step--left" : "zz-step--right")">
+                    <div class="zz-step-node">@step.Num</div>
+                    <div class="zz-card zz-step-body">
+                        <span class="zz-step-icon"><i class="bi @step.Icon"></i></span>
+                        <h3>@step.Title</h3>
+                        <p>@step.Text</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════ 6. MEET OUR TUTORS ═══════════════════════ -->
+<section class="zz-section zz-tint">
+    <div class="zz-container">
+        <div class="zz-head reveal">
+            <span class="zz-eyebrow">Our Team</span>
+            <h2 class="zz-h2">Meet our tutors</h2>
+        </div>
+        <div class="zz-tutor-grid reveal">
+            @foreach (var t in tutors.Take(3))
+            {
+                <article class="zz-card zz-tutor">
+                    <div class="img-ph img-ph--circle zz-tutor-photo">
+                        <span class="img-ph-label"><i class="bi bi-person"></i></span>
+                    </div>
+                    <h3>@t.Name</h3>
+                    <p class="zz-tutor-spec">@t.Speciality</p>
+                    <span class="zz-tutor-meta"><i class="bi bi-geo-alt-fill"></i> @t.Country &middot; @t.Experience yrs</span>
+                </article>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════ 7. WHAT STUDENTS SAY ═══════════════════ -->
+<section class="zz-section zz-white zz-testimonials">
+    <div class="zz-container">
+        <div class="zz-head reveal">
+            <span class="zz-eyebrow">Testimonials</span>
+            <h2 class="zz-h2">What students &amp; families say</h2>
+        </div>
+    </div>
+    <div class="zz-marquee" data-marquee data-speed="0.45">
+        <div class="zz-marquee-track">
+            @foreach (var t in reviews.Concat(reviews))
+            {
+                <article class="zz-card zz-review">
+                    <span class="zz-review-quote" aria-hidden="true">&ldquo;</span>
+                    <p class="zz-review-text">@t.Quote</p>
+                    <div class="zz-review-foot">
+                        <div class="zz-review-person">
+                            <div class="img-ph img-ph--circle zz-review-avatar">
+                                <i class="bi bi-person"></i>
+                            </div>
+                            <div>
+                                <strong>@t.Name</strong>
+                                <span>@t.Role</span>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════ 8. GET IN TOUCH ═══════════════════════ -->
+<section class="zz-section zz-tint zz-contact" id="contact">
+    <div class="zz-container">
+        <div class="zz-head reveal">
+            <span class="zz-eyebrow">Get in Touch</span>
+            <h2 class="zz-h2">Contact Us</h2>
+        </div>
+        <div class="zz-split reveal">
+            <div class="zz-contact-side">
+                <div class="img-ph zz-contact-media">
+                    <span class="img-ph-label"><i class="bi bi-image"></i> Image</span>
+                </div>
+                <div class="zz-contact-rows">
+                    <a class="zz-contact-row" href="tel:+447396768961">
+                        <span class="zz-badge"><i class="bi bi-telephone-fill"></i></span>
+                        <div><strong>Call / WhatsApp</strong><span>+44 7396 768961</span></div>
+                    </a>
+                    <a class="zz-contact-row" href="mailto:info@zamzamacademy.com">
+                        <span class="zz-badge"><i class="bi bi-envelope-fill"></i></span>
+                        <div><strong>Email Us</strong><span>info&#64;zamzamacademy.com</span></div>
+                    </a>
+                    <div class="zz-contact-row">
+                        <span class="zz-badge"><i class="bi bi-geo-alt-fill"></i></span>
+                        <div><strong>Location</strong><span>Online &mdash; Worldwide</span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="zz-card zz-form-card">
+                <div class="zz-form-head">
+                    <strong>Send us a message</strong>
+                    <span>Tell us what you'd like to learn and we'll be in touch.</span>
+                </div>
+                <div class="zz-field">
+                    <label for="zz-c-name">Full Name</label>
+                    <input id="zz-c-name" type="text" autocomplete="name" placeholder="Your name" @bind="cName" />
+                </div>
+                <div class="zz-field-row">
+                    <div class="zz-field">
+                        <label for="zz-c-email">Email</label>
+                        <input id="zz-c-email" type="email" autocomplete="email" placeholder="you@example.com" @bind="cEmail" />
+                    </div>
+                    <div class="zz-field">
+                        <label for="zz-c-phone">Phone</label>
+                        <input id="zz-c-phone" type="tel" autocomplete="tel" placeholder="+44 …" @bind="cPhone" />
+                    </div>
+                </div>
+                <div class="zz-field">
+                    <label for="zz-c-msg">Message</label>
+                    <textarea id="zz-c-msg" rows="4" placeholder="Tell us what you'd like to learn" @bind="cMessage"></textarea>
+                </div>
+                <button class="zz-btn zz-btn--primary zz-btn--block" @onclick="SendHomeMessage">
+                    <i class="bi bi-send"></i> Send Message
+                </button>
+            </div>
+        </div>
+    </div>
+</section>
+
+@code {
+    // Home "Contact Us" message. No contact-message backend exists, so the
+    // form hands the entered details to the academy's WhatsApp line (the
+    // site's primary support channel) instead of silently discarding them.
+    private string cName = "", cEmail = "", cPhone = "", cMessage = "";
+
+    private async Task SendHomeMessage()
+    {
+        var lines = new List<string> { "Assalam Alaikum, I'd like to get in touch with Zam Zam Academy." };
+        if (!string.IsNullOrWhiteSpace(cName)) lines.Add($"Name: {cName.Trim()}");
+        if (!string.IsNullOrWhiteSpace(cEmail)) lines.Add($"Email: {cEmail.Trim()}");
+        if (!string.IsNullOrWhiteSpace(cPhone)) lines.Add($"Phone: {cPhone.Trim()}");
+        if (!string.IsNullOrWhiteSpace(cMessage)) lines.Add($"Message: {cMessage.Trim()}");
+
+        var text = Uri.EscapeDataString(string.Join("\n", lines));
+        await JS.InvokeVoidAsync("open", $"https://wa.me/447396768961?text={text}", "_blank");
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && new Uri(Nav.Uri).Fragment == "#contact")
+            await JS.InvokeVoidAsync("smoothScrollToId", "contact");
+    }
+
+    private static readonly (string Icon, string Name)[] featuredCourses =
+    [
+        ("bi-book-half",             "Learn Quran with Tajweed"),
+        ("bi-bookmark-star-fill",    "Quran Memorization (Hifz)"),
+        ("bi-translate",             "Quran with English Translation"),
+        ("bi-chat-square-text-fill", "Arabic Language"),
+        ("bi-mortarboard-fill",      "Islamic Studies & Moral Education")
+    ];
+
+    private static readonly (string Icon, string Title, string Text)[] whyChoose =
+    [
+        ("bi-patch-check-fill", "Experienced Tutors", "Vetted, qualified teachers with proven track records."),
+        ("bi-soundwave",        "Focus on Tajweed",   "Careful correction of pronunciation and recitation."),
+        ("bi-lightbulb-fill",   "Modern Methods",     "Structured, engaging, tech-enabled teaching."),
+        ("bi-calendar-week",    "Flexible Timings",   "Morning, evening, and late-night slots in your timezone."),
+        ("bi-globe2",           "Global Access",      "Join live from anywhere in the world on any device."),
+        ("bi-people-fill",      "Kids & Adults",      "Tailored plans for every age and starting level.")
+    ];
+
+    private static readonly (string Icon, string Label)[] coreValues =
+    [
+        ("bi-heart-fill",       "Sincerity"),
+        ("bi-shield-check",     "Trust"),
+        ("bi-emoji-smile-fill", "Patience"),
+        ("bi-graph-up-arrow",   "Progress"),
+        ("bi-stars",            "Excellence")
+    ];
+
+    private static readonly (string Num, string Icon, string Title, string Text)[] steps =
+    [
+        ("1", "bi-pencil-square",     "Registration",             "Fill in a short form with your preferred course, timing, and tutor preference — it only takes a minute."),
+        ("2", "bi-clipboard2-check",  "Assessment & Counseling",  "We assess the student's current level and advise on the right course, pace, and plan going forward."),
+        ("3", "bi-mortarboard-fill",  "Trial Session & Enrollment","Meet your tutor in a completely free trial class, then enrol with confidence — no pressure, no obligation.")
+    ];
+
+    private IReadOnlyList<StaticMarketingData.TeacherProfile> tutors => StaticMarketingData.Teachers;
+
+    private record Review(string Quote, string Name, string Role);
+
+    private static readonly (string Name, string Role)[] reviewRoles =
+    [
+        ("Aisha R.",   "Parent · Quran with Tajweed"),
+        ("Yusuf M.",   "Parent · Quran Memorization"),
+        ("Fatima S.",  "Student · O Level Maths"),
+        ("Bilal A.",   "Parent · Quran Reading"),
+        ("Hannah K.",  "Parent · Evening Classes"),
+        ("Omar D.",    "Parent · Tajweed"),
+        ("Zainab H.",  "Parent · Science Revision"),
+        ("Ibrahim T.", "Parent · After-School Classes"),
+        ("Maryam L.",  "Parent · Quran & Arabic"),
+        ("Khalid N.",  "Parent · Free Trial")
+    ];
+
+    private static readonly IReadOnlyList<Review> reviews =
+        StaticMarketingData.Testimonials.Zip(reviewRoles, (t, r) => new Review(t.Quote, r.Name, r.Role)).ToList();
+}
+
+<style>
+/* ══════════════════════════════════════════════════════════════
+   ZAM ZAM ACADEMY — Home presentation layer
+   Tokens reused from app.css: --ea-midnight (navy), --ea-electric,
+   --ea-amber / --ea-amber-2 (orange), --ea-sec-tint, card + radius.
+═══════════════════════════════════════════════════════════════ */
+
+/* The Home navbar uses the shared global two-state navbar (fixed,
+   transparent over the hero, glass on scroll) defined in app.css — no
+   page-specific navbar rules here, so Home matches every other page. */
+
+/* ---- Scroll reveal ---- */
+/* Only hide when JS is active (html.zz-js), so content is never trapped
+   invisible if the reveal script fails to run. */
+.zz-js .reveal { opacity: 0; transform: translateY(28px); transition: opacity .7s ease, transform .7s cubic-bezier(.22,1,.36,1); }
+.zz-js .reveal.is-revealed { opacity: 1; transform: none; }
+@@media (prefers-reduced-motion: reduce) {
+    .zz-js .reveal { opacity: 1; transform: none; transition: none; }
+}
+
+/* ---- Layout primitives ---- */
+.zz-section { padding: 6rem 1.25rem; position: relative; overflow: hidden; }
+.zz-white { background: #ffffff; }
+.zz-tint  { background: var(--ea-sec-tint); }
+.zz-container { max-width: 1180px; margin: 0 auto; position: relative; z-index: 1; }
+
+.zz-head { text-align: center; max-width: 680px; margin: 0 auto 3.25rem; }
+.zz-eyebrow {
+    display: inline-flex; align-items: center; gap: .5rem;
+    font-size: .74rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase;
+    color: var(--ea-amber-2);
+    background: rgba(240,168,46,.1);
+    border: 1px solid rgba(240,168,46,.28);
+    border-radius: 50px; padding: .34rem 1rem; margin-bottom: 1rem;
+}
+.zz-eyebrow--light { color: var(--ea-amber); background: rgba(240,168,46,.16); border-color: rgba(240,168,46,.4); }
+.zz-eyebrow-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ea-amber); animation: zzPulse 2s ease-in-out infinite; }
+@@keyframes zzPulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .5; transform: scale(1.4); } }
+
+.zz-h2 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: clamp(1.8rem, 3.4vw, 2.7rem); font-weight: 800; letter-spacing: -.025em;
+    color: var(--ea-midnight); line-height: 1.15; margin: .3rem 0 0;
+}
+.zz-lead { color: #51617a; font-size: 1.05rem; line-height: 1.8; margin: 1.1rem 0 1.6rem; }
+
+/* ---- Buttons ---- */
+.zz-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+    font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: .92rem;
+    padding: .95rem 1.9rem; border-radius: 50px; border: none; cursor: pointer;
+    transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.zz-btn--primary {
+    background: linear-gradient(135deg, var(--ea-amber), var(--ea-amber-2)); color: #fff;
+    box-shadow: 0 10px 28px rgba(240,168,46,.4);
+}
+.zz-btn--primary:hover { transform: translateY(-2px); box-shadow: 0 16px 38px rgba(240,168,46,.5); }
+.zz-btn--outline-light {
+    background: rgba(255,255,255,.08); color: #fff; border: 1.5px solid rgba(255,255,255,.5);
+    backdrop-filter: blur(6px);
+}
+.zz-btn--outline-light:hover { background: rgba(255,255,255,.18); border-color: var(--ea-amber); transform: translateY(-2px); }
+.zz-btn--white {
+    background: #fff; color: var(--ea-midnight);
+    box-shadow: 0 10px 28px rgba(0,0,0,.22);
+}
+.zz-btn--white:hover { transform: translateY(-2px); box-shadow: 0 16px 38px rgba(0,0,0,.3); background: #eef3ff; }
+.zz-btn--block { width: 100%; }
+
+/* ---- Image placeholder ---- */
+.img-ph {
+    position: relative; display: grid; place-items: center; overflow: hidden;
+    background:
+        repeating-linear-gradient(45deg, rgba(26,58,245,.04) 0 12px, rgba(26,58,245,.015) 12px 24px),
+        linear-gradient(135deg, var(--ea-bg-subtle), #e4ecfb);
+    border: 1px solid var(--ea-card-border);
+    border-radius: var(--ea-card-radius);
+    color: var(--ea-steel);
+}
+.img-ph--circle { border-radius: 50%; }
+.img-ph-label {
+    display: inline-flex; align-items: center; gap: .4rem;
+    font-size: .82rem; font-weight: 700; letter-spacing: .04em; color: var(--ea-steel);
+    opacity: .8;
+}
+.img-ph-label i { font-size: 1.1rem; }
+
+/* ---- Cards (shared) ---- */
+.zz-card {
+    background: #fff; border: 1px solid var(--ea-card-border); border-radius: var(--ea-card-radius);
+    box-shadow: var(--ea-card-shadow); transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+
+/* ---- Orange badge ---- */
+.zz-badge {
+    flex-shrink: 0; display: grid; place-items: center;
+    width: 52px; height: 52px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--ea-amber), var(--ea-amber-2)); color: #fff;
+    font-size: 1.35rem; box-shadow: 0 8px 20px rgba(240,168,46,.35);
+}
+.zz-badge--lg { width: 84px; height: 84px; font-size: 2rem; }
+
+/* ══════════════════════════════════════════════════════════════
+   PART 1 — BACKGROUND DEPTH
+   Soft blurred gradient blobs (orange + light-blue, on-palette) that
+   drift independently on staggered ease-in-out loops. Transform/opacity
+   only — no JS, no canvas. Decorative layers are aria-hidden and sit
+   behind content (container is z-index:1). Static under reduced-motion.
+═══════════════════════════════════════════════════════════════ */
+.zz-blob {
+    position: absolute; border-radius: 50%; pointer-events: none; z-index: 0;
+    filter: blur(50px); will-change: transform;
+}
+
+/* Independent float paths — vertical 18-22px + slight horizontal, 7-9s */
+@@keyframes zzFloatA { 0%,100% { transform: translate(0,0); } 50% { transform: translate(10px,-20px); } }
+@@keyframes zzFloatB { 0%,100% { transform: translate(0,0); } 50% { transform: translate(-12px,18px); } }
+@@keyframes zzFloatC { 0%,100% { transform: translate(0,0); } 50% { transform: translate(12px,22px); } }
+
+/* ---- Dark hero: dot-grid texture + 3 floating blobs behind content ---- */
+.zz-hero-deco { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.zz-hero-dots {
+    position: absolute; inset: -28px;
+    /* Refined premium dot texture — shares the global 5.3 texture tokens */
+    background-image: var(--ea-texture-dot);
+    background-size: var(--ea-texture-dot-size); opacity: var(--ea-texture-opacity);
+    animation: zzDotFloat 12s ease-in-out infinite;
+}
+@@keyframes zzDotFloat { 0%,100% { transform: translateY(-9px); } 50% { transform: translateY(9px); } }
+
+.zz-hero-deco .zz-blob { filter: blur(55px); }
+/* Subtle cool glows — same depth as the reference heroes,
+   no amber/orange tint over the deep navy background. */
+.zz-blob--a { width: 400px; height: 400px; top: -90px; left: -70px;
+    background: radial-gradient(circle, rgba(184,207,254,.14), transparent 70%);
+    animation: zzFloatA 7s ease-in-out infinite; }
+.zz-blob--b { width: 460px; height: 460px; top: 16%; right: -130px;
+    background: radial-gradient(circle, rgba(184,207,254,.10), transparent 70%);
+    animation: zzFloatB 9s ease-in-out infinite; animation-delay: -2s; }
+.zz-blob--c { width: 320px; height: 320px; bottom: -110px; left: 28%;
+    background: radial-gradient(circle, rgba(184,207,254,.08), transparent 70%);
+    animation: zzFloatC 8s ease-in-out infinite; animation-delay: -4s; }
+
+/* ---- Light sections: subtler ambient blobs at opposite corners ---- */
+.zz-section::before, .zz-section::after {
+    content: ""; position: absolute; z-index: 0; border-radius: 50%;
+    pointer-events: none; filter: blur(55px); will-change: transform;
+}
+.zz-section::before {
+    width: 360px; height: 360px; top: -120px; left: -110px;
+    background: radial-gradient(circle, rgba(240,168,46,.07), transparent 70%);
+    animation: zzFloatA 8s ease-in-out infinite;
+}
+.zz-section::after {
+    width: 420px; height: 420px; bottom: -150px; right: -120px;
+    background: radial-gradient(circle, rgba(26,58,245,.06), transparent 70%);
+    animation: zzFloatB 9s ease-in-out infinite; animation-delay: -3s;
+}
+/* Mirror alternating sections so the ambient depth doesn't read as a pattern */
+.zz-section:nth-of-type(even)::before { left: auto; right: -110px; }
+.zz-section:nth-of-type(even)::after { right: auto; left: -120px; }
+
+@@media (prefers-reduced-motion: reduce) {
+    .zz-hero-dots, .zz-blob,
+    .zz-section::before, .zz-section::after { animation: none !important; }
+}
+
+/* ═══════════ 1. HERO ═══════════ */
+.zz-hero {
+    position: relative; min-height: 86vh; display: grid; place-items: center;
+    text-align: center; padding: 4.5rem 1.25rem 5rem; overflow: hidden;
+    border-bottom: 1px solid rgba(184,207,254,.14); /* match interior hero transition */
+}
+.zz-hero-media { position: absolute; inset: 0; border-radius: 0; border: none; z-index: 0; }
+.zz-hero-media .img-ph-label { color: rgba(255,255,255,.5); }
+.zz-hero-overlay {
+    position: absolute; inset: 0; z-index: 1;
+    /* IDENTICAL to the Courses/Pricing hero: fully opaque deep navy radial,
+       so the hero never looks lighter/washed-out than the reference pages.
+       Hard fallback colours so the overlay is NEVER transparent, even if the
+       shared CSS variables fail to load (e.g. a stale/cached stylesheet). */
+    background: #0E2350;
+    background: radial-gradient(ellipse at top, var(--zz-header-1, #0E2350) 0%, var(--zz-header-2, #060C1E) 70%);
+}
+.zz-hero-inner { position: relative; z-index: 2; max-width: 880px; }
+.zz-hero-title {
+    font-family: var(--font-heading);
+    font-size: clamp(2.5rem, 5.8vw, 4rem); font-weight: 800; line-height: 1.08;
+    color: #F4F6F9; margin: 0 0 1.4rem; letter-spacing: -.03em;
+    outline: none; /* non-interactive heading — no focus frame around it */
+}
+.zz-hero-hl { color: var(--ea-amber); }
+.zz-hero-sub { font-size: 1.12rem; line-height: 1.8; color: rgba(244,246,249,.85); max-width: 600px; margin: 0 auto 2.4rem; }
+.zz-hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+.zz-hero-trust {
+    list-style: none; margin: 2.2rem 0 0; padding: 0;
+    display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem 1.6rem;
+}
+.zz-hero-trust li {
+    display: inline-flex; align-items: center; gap: .5rem;
+    font-size: .85rem; font-weight: 600; letter-spacing: .01em;
+    color: rgba(244,246,249,.82);
+}
+.zz-hero-trust i { color: var(--ea-amber); font-size: .95rem; }
+
+/* ═══════════ 2. SPLIT / COLLAGE ═══════════ */
+.zz-split { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5rem; align-items: center; }
+.zz-split--wide { grid-template-columns: .9fr 1.1fr; }
+
+.zz-collage { position: relative; min-height: 420px; }
+.zz-collage-back {
+    position: absolute; top: 0; left: 0; width: 74%; aspect-ratio: 4/5; z-index: 1;
+}
+.zz-collage-front {
+    position: absolute; bottom: 0; right: 0; width: 62%; aspect-ratio: 1/1; z-index: 2;
+    box-shadow: 0 24px 60px rgba(10,22,40,.22); border-width: 5px; border-color: #fff;
+}
+
+/* ---- Featured courses ---- */
+.zz-courses-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4rem; }
+.zz-course {
+    display: flex; flex-direction: column; align-items: flex-start; gap: .9rem;
+    padding: 1.7rem; text-decoration: none;
+}
+.zz-course:hover { transform: translateY(-5px); border-color: var(--ea-card-border-hover); box-shadow: var(--ea-card-shadow-hover); }
+.zz-course h3 { font-size: 1.08rem; font-weight: 800; color: var(--ea-midnight); margin: 0; line-height: 1.3; }
+.zz-course-go {
+    margin-top: auto; display: inline-flex; align-items: center; gap: .2rem;
+    font-size: .85rem; font-weight: 700; color: var(--ea-electric);
+    transition: gap .18s ease;
+}
+.zz-course:hover .zz-course-go { gap: .5rem; }
+@@media (max-width: 900px) { .zz-courses-grid { grid-template-columns: repeat(2, 1fr); } }
+@@media (max-width: 560px) { .zz-courses-grid { grid-template-columns: 1fr; } }
+
+/* ═══════════ 3. WHY CHOOSE US ═══════════ */
+.zz-why-media { min-height: 100%; aspect-ratio: 3/4; }
+.zz-why-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; }
+.zz-feature { display: flex; align-items: flex-start; gap: 1rem; padding: 1.4rem; }
+.zz-feature:hover { transform: translateY(-5px); border-color: var(--ea-card-border-hover); box-shadow: var(--ea-card-shadow-hover); }
+.zz-feature h3 { font-size: 1.02rem; font-weight: 800; color: var(--ea-midnight); margin: .1rem 0 .35rem; }
+.zz-feature p { font-size: .88rem; color: #5a6472; line-height: 1.6; margin: 0; }
+
+/* ═══════════ 4. CORE VALUES ═══════════ */
+.zz-values-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 2.5rem; }
+.zz-value { display: flex; flex-direction: column; align-items: center; gap: .9rem; width: 120px; }
+.zz-value .zz-badge { transition: transform .25s ease; }
+.zz-value:hover .zz-badge { transform: translateY(-6px) scale(1.05); }
+.zz-value-label { font-weight: 700; color: var(--ea-midnight); font-size: .95rem; }
+
+/* ═══════════ 5. STEPS TIMELINE ═══════════ */
+.zz-timeline { position: relative; max-width: 900px; margin: 0 auto; padding: 1rem 0; }
+.zz-timeline::before {
+    content: ""; position: absolute; top: 0; bottom: 0; left: 50%; transform: translateX(-50%);
+    border-left: 2px dashed rgba(240,168,46,.5);
+}
+.zz-step { position: relative; display: flex; margin-bottom: 3rem; min-height: 90px; }
+.zz-step:last-child { margin-bottom: 0; }
+.zz-step-node {
+    position: absolute; left: 50%; top: 0; transform: translateX(-50%);
+    width: 56px; height: 56px; border-radius: 50%; z-index: 2;
+    display: grid; place-items: center; font-weight: 900; font-size: 1.4rem; color: #fff;
+    background: linear-gradient(135deg, var(--ea-amber), var(--ea-amber-2));
+    box-shadow: 0 10px 24px rgba(240,168,46,.4); border: 4px solid #fff;
+}
+.zz-step-body { width: calc(50% - 3rem); padding: 1.5rem 1.6rem; }
+.zz-step--left { justify-content: flex-start; }
+.zz-step--right { justify-content: flex-end; }
+.zz-step-body:hover { transform: translateY(-4px); box-shadow: var(--ea-card-shadow-hover); }
+.zz-step-icon { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 12px;
+    background: rgba(240,168,46,.12); color: var(--ea-amber-2); font-size: 1.3rem; margin-bottom: .8rem; }
+.zz-step-body h3 { font-size: 1.15rem; font-weight: 800; color: var(--ea-midnight); margin: 0 0 .4rem; }
+.zz-step-body p { color: #5a6472; font-size: .92rem; line-height: 1.65; margin: 0; }
+
+/* ═══════════ 6. TUTORS ═══════════ */
+.zz-tutor-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; max-width: 960px; margin: 0 auto; }
+.zz-tutor { text-align: center; padding: 2rem 1.5rem; }
+.zz-tutor:hover { transform: translateY(-7px); border-color: var(--ea-card-border-hover); box-shadow: var(--ea-card-shadow-hover); }
+.zz-tutor-photo { width: 120px; height: 120px; margin: 0 auto 1.2rem; }
+.zz-tutor-photo .img-ph-label i { font-size: 2.4rem; }
+.zz-tutor h3 { font-size: 1.2rem; font-weight: 800; color: var(--ea-midnight); margin: 0 0 .3rem; }
+.zz-tutor-spec { color: #6b7688; font-size: .92rem; margin: 0 0 .7rem; }
+.zz-tutor-meta { display: inline-flex; align-items: center; gap: .35rem; font-size: .82rem; font-weight: 600; color: var(--ea-amber-2); }
+
+/* ═══════════ 7. TESTIMONIALS MARQUEE ═══════════ */
+.zz-testimonials { padding-bottom: 6rem; }
+.zz-marquee {
+    position: relative; z-index: 1;
+    overflow: hidden; padding: .75rem 0; cursor: grab; touch-action: pan-y;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+.zz-marquee.is-grabbing { cursor: grabbing; }
+.zz-marquee-track { display: flex; gap: 1.3rem; width: max-content; will-change: transform; }
+.zz-review { position: relative; width: 360px; flex: 0 0 auto; padding: 2rem 1.9rem 1.75rem; user-select: none; display: flex; flex-direction: column; }
+.zz-review-quote { font-family: var(--font-heading); position: absolute; top: .2rem; left: 1.5rem; font-size: 3.2rem; font-weight: 800; line-height: 1; color: rgba(240,168,46,.38); pointer-events: none; }
+.zz-review-text { position: relative; color: #3f4d63; font-size: .96rem; line-height: 1.75; margin: 1.5rem 0 1.4rem; }
+.zz-review-foot { margin-top: auto; padding-top: 1.15rem; border-top: 1px solid var(--ea-card-border); }
+.zz-review-person { display: flex; align-items: center; gap: .8rem; }
+.zz-review-avatar { width: 46px; height: 46px; flex-shrink: 0; color: var(--ea-steel); font-size: 1.2rem; box-shadow: 0 0 0 2px rgba(240,168,46,.25); }
+.zz-review-person strong { display: block; color: var(--ea-midnight); font-size: .95rem; font-weight: 800; }
+.zz-review-person span { font-size: .8rem; color: #6b7688; }
+
+/* ═══════════ 8. CONTACT ═══════════ */
+.zz-contact-media { aspect-ratio: 16/11; margin-bottom: 1.5rem; }
+.zz-contact-rows { display: grid; gap: .9rem; }
+.zz-contact-row { display: flex; align-items: center; gap: 1rem; text-decoration: none;
+    background: #fff; border: 1px solid var(--ea-card-border); border-radius: var(--radius); padding: .9rem 1.1rem;
+    transition: transform .2s ease, box-shadow .2s ease; }
+a.zz-contact-row:hover { transform: translateX(4px); box-shadow: var(--ea-card-shadow); }
+.zz-contact-row .zz-badge { width: 44px; height: 44px; font-size: 1.1rem; }
+.zz-contact-row strong { display: block; color: var(--ea-midnight); font-size: .92rem; }
+.zz-contact-row span { font-size: .85rem; color: #6b7688; }
+
+.zz-form-card { padding: 2.2rem; }
+.zz-form-head { margin-bottom: 1.4rem; padding-bottom: 1.1rem; border-bottom: 1px solid var(--ea-card-border); }
+.zz-form-head strong { display: block; font-family: var(--font-heading); font-size: 1.15rem; font-weight: 800; color: var(--ea-midnight); letter-spacing: var(--font-heading-spacing); }
+.zz-form-head span { display: block; margin-top: .25rem; font-size: .85rem; color: #6b7688; line-height: 1.5; }
+.zz-field { margin-bottom: 1.1rem; }
+.zz-field label { display: block; font-weight: 700; font-size: .85rem; color: var(--ea-midnight); margin-bottom: .4rem; }
+.zz-field input, .zz-field textarea {
+    width: 100%; background: #f7f9fc; border: 1.5px solid var(--ea-card-border); border-radius: 10px;
+    padding: .7rem .9rem; font-family: inherit; font-size: .92rem; color: var(--text); outline: none;
+    transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.zz-field input:focus, .zz-field textarea:focus {
+    border-color: var(--ea-amber); background: #fff; box-shadow: 0 0 0 3px rgba(240,168,46,.15);
+}
+.zz-field textarea { resize: vertical; }
+.zz-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+/* ═══════════ RESPONSIVE ═══════════ */
+@@media (max-width: 992px) {
+    .zz-split, .zz-split--wide { grid-template-columns: 1fr; gap: 2.5rem; }
+    .zz-why-media { aspect-ratio: 16/9; }
+    .zz-collage { min-height: 340px; max-width: 460px; margin: 0 auto; }
+    .zz-tutor-grid { grid-template-columns: repeat(2, 1fr); max-width: 620px; }
+}
+@@media (max-width: 768px) {
+    .zz-section { padding: 4rem 1.25rem; }
+    .zz-hero { min-height: 88vh; padding: 7rem 1.25rem 4rem; }
+    .zz-why-grid { grid-template-columns: 1fr; }
+    .zz-values-row { gap: 1.5rem 2rem; }
+    /* Timeline collapses to a single left rail */
+    .zz-timeline::before { left: 28px; }
+    .zz-step, .zz-step--left, .zz-step--right { justify-content: flex-start; }
+    .zz-step-node { left: 28px; }
+    .zz-step-body { width: 100%; margin-left: 68px; }
+}
+@@media (max-width: 560px) {
+    .zz-hero-actions { flex-direction: column; align-items: stretch; }
+    .zz-tutor-grid { grid-template-columns: 1fr; max-width: 340px; }
+    .zz-field-row { grid-template-columns: 1fr; }
+    .zz-value { width: 100px; }
+    .zz-review { width: 280px; }
+}
+</style>

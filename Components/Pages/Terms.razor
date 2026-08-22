@@ -1,0 +1,54 @@
+@page "/terms"
+
+<PageTitle>Terms of Service - Zam Zam Academy</PageTitle>
+
+<section class="premium-page-hero policy-hero">
+    <div class="hero-glow one"></div>
+    <div class="hero-glow two"></div>
+    <div class="container-xl" style="position:relative;z-index:2;">
+        <div style="text-align:center;max-width:780px;margin:0 auto;">
+            <div class="hero-badge"><i class="bi bi-file-earmark-text-fill"></i> Terms of Service</div>
+            <h1 class="premium-page-title">Clear Expectations for Online Learning</h1>
+            <p class="premium-page-sub">These terms explain how free trials, enrollments, scheduling, tutor assignment, and communication work at Zam Zam Academy.</p>
+        </div>
+    </div>
+</section>
+
+<section class="premium-page-section">
+    <div class="container-xl policy-layout">
+        <aside class="policy-summary-card">
+            <span>Last updated</span>
+            <strong>June 2026</strong>
+            <p>By submitting a trial or enrollment form, you agree to provide accurate information and communicate respectfully with tutors and admin staff.</p>
+        </aside>
+
+        <div class="policy-content-card">
+            @foreach (var item in termsItems)
+            {
+                <article>
+                    <i class="bi @item.Icon"></i>
+                    <div>
+                        <h2>@item.Title</h2>
+                        <p>@item.Text</p>
+                    </div>
+                </article>
+            }
+        </div>
+    </div>
+</section>
+
+@code {
+    private record PolicyItem(string Icon, string Title, string Text);
+
+    private readonly List<PolicyItem> termsItems = new()
+    {
+        new("bi-mortarboard-fill", "Service Overview", "Zam Zam Academy provides online Quran and academic tutoring through live classes arranged between students, parents, tutors, and the admin team."),
+        new("bi-gift-fill", "Free Trial", "A free trial is offered so parents can understand the teaching style before continuing. Trial availability depends on tutor schedule and requested course."),
+        new("bi-person-check-fill", "Enrollment and Tutor Assignment", "Enrollment is confirmed after admin review, course confirmation, timing discussion, and tutor assignment. Tutor changes may be requested through the admin team."),
+        new("bi-clock-fill", "Scheduling", "Parents should provide accurate timezone and preferred session details. Final class timing is confirmed through WhatsApp or email after tutor availability is checked."),
+        new("bi-credit-card-fill", "Payments", "Pricing may depend on course type, class duration, and monthly package. Payment instructions are shared by the admin team after enrollment confirmation."),
+        new("bi-calendar-x-fill", "Cancellations and Missed Classes", "If you need to pause, cancel, or reschedule, contact the admin team as early as possible. Missed or late classes are reviewed case by case."),
+        new("bi-chat-square-heart-fill", "Respectful Conduct", "Students, parents, tutors, and admin staff are expected to communicate respectfully. Abusive behavior may result in class cancellation or account review."),
+        new("bi-shield-check", "Safety and Supervision", "Parents are encouraged to supervise young learners during online classes and report any concerns to the admin team immediately.")
+    };
+}

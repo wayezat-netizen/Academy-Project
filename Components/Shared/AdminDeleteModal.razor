@@ -1,0 +1,41 @@
+@if (Show)
+{
+    <div class="modal-overlay" @onclick="OnCancel">
+        <div class="modal-box" @onclick:stopPropagation style="@BoxStyle">
+            @if (ShowIcon)
+            {
+                <div class="modal-icon danger" style="@IconStyle"><i class="bi bi-exclamation-triangle-fill"></i></div>
+            }
+            <h5 style="@TitleStyle">@Title</h5>
+            <p style="@MessageStyle">@MessageStart <strong style="@NameStyle">@ItemName</strong>@MessageEnd</p>
+            <div class="modal-actions">
+                <button class="btn-modal-cancel" @onclick="OnCancel" style="@ButtonStyle">Cancel</button>
+                <button class="btn-modal-danger" @onclick="OnConfirm" disabled="@Busy" style="@ButtonStyle">
+                    @if (Busy)
+                    {
+                        <span class="spinner-border spinner-border-sm me-2"></span>
+                    }
+                    Delete
+                </button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public bool Show { get; set; }
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public bool ShowIcon { get; set; } = true;
+    [Parameter] public string Title { get; set; } = "Delete?";
+    [Parameter] public string MessageStart { get; set; } = "Permanently delete";
+    [Parameter] public string ItemName { get; set; } = "";
+    [Parameter] public string MessageEnd { get; set; } = "? This cannot be undone.";
+    [Parameter] public string BoxStyle { get; set; } = "border-radius:1rem;";
+    [Parameter] public string IconStyle { get; set; } = "font-size:2.5rem;";
+    [Parameter] public string TitleStyle { get; set; } = "font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:1.25rem;";
+    [Parameter] public string MessageStyle { get; set; } = "color:var(--ea-steel);";
+    [Parameter] public string NameStyle { get; set; } = "color:var(--ea-midnight);";
+    [Parameter] public string ButtonStyle { get; set; } = "border-radius:.75rem;";
+    [Parameter] public EventCallback OnCancel { get; set; }
+    [Parameter] public EventCallback OnConfirm { get; set; }
+}

@@ -1,0 +1,133 @@
+@page "/admin/tutors"
+@layout AdminLayout
+@inherits ZamZamAcademy.Components.AdminPageBase
+@inject TutorService TutorSvc
+
+<PageTitle>Tutors — Zam Zam Academy Admin</PageTitle>
+
+@if (loading)
+{
+    <SkeletonLoader Items="5" GridClass="table" />
+}
+else
+{
+    <div class="page-heading page-accent tutors">
+        <div>
+            <h4 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:1.65rem;font-weight:750;margin:0 0 .45rem;">Tutors</h4>
+            <p>@VisibleTutors.Count tutor(s) shown in @activeTab tutor dashboard.</p>
+        </div>
+        <button class="btn-admin-refresh" @onclick='() => Nav.NavigateTo("/admin/tutors/new")'><i class="bi bi-plus-lg me-2"></i>Add Tutor</button>
+    </div>
+
+    <div class="tutor-tabs-centered">
+        <button class="admin-tab quran @(activeTab == "Quran" ? "active" : "")" @onclick='() => SetTab("Quran")'>Quran <span>@QuranTutors.Count</span></button>
+        <button class="admin-tab academic @(activeTab == "Academic" ? "active" : "")" @onclick='() => SetTab("Academic")'>Academic <span>@AcademicTutors.Count</span></button>
+    </div>
+
+    <section class="tutor-summary-row @(activeTab == "Academic" ? "academic" : "quran")">
+        <div class="summary-chip info"><strong>@VisibleTutors.Count</strong><span>@activeTab Tutors</span></div>
+        <div class="summary-chip cyan"><strong>@VisibleTutors.Count(t => IsStatus(t.Status, "Available"))</strong><span>Available</span></div>
+        <div class="summary-chip gold"><strong>@VisibleTutors.Count(t => IsStatus(t.Status, "Busy"))</strong><span>Busy</span></div>
+        <div class="summary-chip danger"><strong>@VisibleTutors.Count(t => IsStatus(t.Status, "On Leave"))</strong><span>On Leave</span></div>
+    </section>
+
+    <AdminNotice Message="@msg" IsError="@isErr" CssClass="mb-4" OnClose="() => msg = string.Empty" />
+
+    @if (tutors.Count == 0)
+    {
+        <AdminEmptyState Icon="bi-person-video3"
+                         Title="No tutors yet"
+                         Message="Add tutors here so trials and enrollments can be assigned cleanly." />
+    }
+    else if (VisibleTutors.Count == 0)
+    {
+        <AdminEmptyState Icon="bi-person-video3"
+                         Title="@($"No {activeTab} tutors yet")"
+                         Message="@($"Add a tutor with {activeTab} or Both specialty to show them in this tab.")" />
+    }
+    else
+    {
+        <div class="tutor-table-wrap">
+            <table class="admin-table-modern tutor-table">
+                <colgroup>
+                    <col style="width:28%;" />
+                    <col style="width:14%;" />
+                    <col style="width:16%;" />
+                    <col style="width:18%;" />
+                    <col style="width:24%;" />
+                </colgroup>
+                <thead><tr><th>Tutor</th><th>Specialty</th><th>Status</th><th>Timezone</th><th style="text-align:right;">Actions</th></tr></thead>
+                <tbody>
+                    @foreach (var t in VisibleTutors)
+                    {
+                        <tr @key="t.Id">
+                            <td><strong style="color:var(--ea-midnight);">@t.Name</strong><span class="subtle-line">@t.Email</span></td>
+                            <td><span class="pill-badge" style="background:var(--ea-bg-subtle);color:var(--ea-electric);">@t.Specialty</span></td>
+                            <td><span class="status-pill @TutorStatusCss(t.Status)">@t.Status</span></td>
+                            <td style="color:var(--ea-steel);font-size:.85rem;">@(string.IsNullOrWhiteSpace(t.Timezone) ? "Not set" : t.Timezone)</td>
+                            <td>
+                                <div class="row-action-group tutor-actions">
+                                    <button class="btn-row-action view" @onclick='() => Nav.NavigateTo($"/admin/tutors/{t.Id}")'><i class="bi bi-eye"></i><span>View</span></button>
+                                    <button class="btn-row-action email" @onclick='() => Nav.NavigateTo($"/admin/tutors/edit/{t.Id}")'><i class="bi bi-pencil"></i><span>Edit</span></button>
+                                    <button class="btn-row-action follow" @onclick='async () => await SetStatus(t, "On Leave")'><i class="bi bi-pause-circle"></i><span>Leave</span></button>
+                                    <button class="btn-row-action delete icon-only" aria-label="Delete tutor" @onclick="() => AskDelete(t)"><i class="bi bi-trash3-fill"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <AdminDeleteModal Show="@(deleteTarget is not null)"
+                      ShowIcon="false"
+                      Title="Delete Tutor?"
+                      MessageStart="Delete"
+                      ItemName="@(deleteTarget?.Name ?? "")"
+                      MessageEnd="? Assigned trials and enrollments will be safely marked unassigned."
+                      BoxStyle=""
+                      TitleStyle=""
+                      MessageStyle=""
+                      ButtonStyle=""
+                      OnCancel="() => deleteTarget = null"
+                      OnConfirm="DeleteTutor" />
+}
+
+@code {
+    private List<Tutor> tutors = new();
+    private Tutor? deleteTarget;
+    private bool loading = true, isErr;
+    private string msg = "", activeTab = "Quran";
+
+    protected override Task OnInitializedAsync() => Load();
+
+    private Task Load() => RunAuthorizedLoadAsync(async ct => tutors = await TutorSvc.GetAllAsync(ct), () => loading = true, () => loading = false);
+    private void AskDelete(Tutor t) => deleteTarget = t;
+    private void SetTab(string tab) => activeTab = tab;
+
+    private List<Tutor> QuranTutors => tutors.Where(t => IsTutorFor(t, "Quran")).ToList();
+    private List<Tutor> AcademicTutors => tutors.Where(t => IsTutorFor(t, "Academic")).ToList();
+    private List<Tutor> VisibleTutors => activeTab == "Academic" ? AcademicTutors : QuranTutors;
+
+    private async Task SetStatus(Tutor t, string status)
+    {
+        t.Status = status;
+        var (ok, m) = await TutorSvc.SaveAsync(t, PageCancellationToken);
+        msg = ok ? $"{t.Name} marked {status}." : m; isErr = !ok;
+        if (ok) await Load();
+    }
+
+    private async Task DeleteTutor()
+    {
+        if (deleteTarget is null) return;
+        var (ok, m) = await TutorSvc.DeleteAsync(deleteTarget.Id, PageCancellationToken);
+        msg = m; isErr = !ok; deleteTarget = null;
+        if (ok) await Load();
+    }
+
+    private static bool IsStatus(string? value, string expected) => AppHelpers.Same(value, expected);
+    private static bool IsTutorFor(Tutor tutor, string specialty)
+        => IsStatus(tutor.Specialty, specialty) || IsStatus(tutor.Specialty, "Both");
+    private static string TutorStatusCss(string? status) => UiCss.TutorStatus(status);
+}

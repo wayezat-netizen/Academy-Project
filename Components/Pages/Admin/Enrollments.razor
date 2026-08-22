@@ -1,0 +1,527 @@
+﻿@page "/admin/enrollments"
+@layout AdminLayout
+@inherits ZamZamAcademy.Components.AdminPageBase
+@inject EnrollmentService EnrollSvc
+@inject TutorService TutorSvc
+@inject EmailService EmailSvc
+
+<PageTitle>Enrollments — Zam Zam Academy Admin</PageTitle>
+
+<style>
+    .enrollments-toolbar {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+        background: #fff;
+        border: 1.5px solid var(--ea-cloud);
+        border-radius: 1rem;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 2px 8px rgba(10, 22, 40, 0.04);
+    }
+    
+    .enrollments-search {
+        flex: 1;
+        min-width: 200px;
+    }
+    
+    .enrollments-filters {
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+    
+    .admin-table-modern {
+        width: 100%;
+        border-collapse: collapse;
+        background: #fff;
+    }
+    
+        .admin-table-modern thead {
+            background: linear-gradient(90deg, var(--ea-midnight), #0d2a6b);
+            border-bottom: 2px solid var(--ea-electric);
+        }
+    
+            .admin-table-modern thead th {
+                padding: 1.25rem;
+                font-size: 0.75rem;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.08em;
+                color: #fff;
+                text-align: left;
+                white-space: nowrap;
+            }
+    
+        .admin-table-modern tbody td {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--ea-cloud);
+            vertical-align: middle;
+            font-size: 0.9rem;
+        }
+    
+        .admin-table-modern tbody tr {
+            transition: background 0.2s ease;
+        }
+    
+            .admin-table-modern tbody tr:hover {
+                background: var(--ea-bg-subtle);
+            }
+    
+            .admin-table-modern tbody tr:last-child td {
+                border-bottom: none;
+            }
+    
+    .student-badge {
+        display: inline-block;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 0.85rem;
+        color: #fff;
+        background: linear-gradient(135deg, var(--ea-electric), var(--ea-cyan));
+        margin-right: 0.75rem;
+        flex-shrink: 0;
+    }
+    
+    .pill-badge {
+        display: inline-block;
+        border-radius: 999px;
+        padding: 0.35rem 0.9rem;
+        font-size: 0.8rem;
+        font-weight: 700;
+    }
+    
+    .expanded-row {
+        background: var(--ea-bg-surface);
+        padding: 1.5rem;
+    }
+</style>
+
+@if (loading)
+{
+    <SkeletonLoader Items="6" GridClass="table" />
+}
+else
+{
+    <div class="page-heading page-accent enrollments">
+        <div>
+            <h4 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:1.75rem;font-weight:800;margin:0 0 .5rem;">Enrollments</h4>
+            <p style="color:var(--ea-steel);margin:0;">@rowsFiltered.Count of @rows.Count enrollment(s) shown.</p>
+        </div>
+        <button class="btn-admin-refresh admin-add-button" @onclick='() => Nav.NavigateTo("/enroll")'>
+            <i class="bi bi-plus-lg me-2"></i>Add Enrollment
+        </button>
+    </div>
+
+    <section class="admin-command-panel enrollments">
+        <div class="admin-command-summary">
+            <div class="summary-chip info"><strong>@rows.Count</strong><span>Total</span></div>
+            <div class="summary-chip cyan"><strong>@activeTotal</strong><span>Active</span></div>
+            <div class="summary-chip gold"><strong>@onHoldTotal</strong><span>On Hold</span></div>
+            <div class="summary-chip danger"><strong>@pendingTotal</strong><span>Review</span></div>
+        </div>
+        <div class="admin-command-filters">
+            <div class="admin-tab-strip compact">
+                <button class="admin-tab @(activeCourseTab == "" ? "active" : "")" @onclick='() => SetCourseTab("")'>All <span>@rows.Count</span></button>
+                <button class="admin-tab quran @(activeCourseTab == "Quran" ? "active" : "")" @onclick='() => SetCourseTab("Quran")'>Quran <span>@quranTotal</span></button>
+                <button class="admin-tab academic @(activeCourseTab == "Academic" ? "active" : "")" @onclick='() => SetCourseTab("Academic")'>Academic <span>@academicTotal</span></button>
+                <button class="admin-tab active-only @(activeCourseTab == "Active" ? "active" : "")" @onclick='() => SetCourseTab("Active")'>Active <span>@activeTotal</span></button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Filter Toolbar -->
+    <div class="enrollments-toolbar">
+        <input class="field-input enrollments-search" placeholder="🔍 Search name or email..."
+               @bind="searchTerm" @bind:event="oninput" @bind:after="ApplyFilter"
+               style="padding:.625rem 1rem;border-radius:.75rem;" />
+        <div class="enrollments-filters">
+            <select class="status-select admin-select" style="min-width:160px;"
+                    @bind="filterStatus" @bind:after="ApplyFilter">
+                <option value="">All Statuses</option>
+                <option value="Pending Review">Pending Review</option>
+                <option value="Active">Active</option>
+                <option value="On Hold">On Hold</option>
+                <option value="Completed">Completed</option>
+                <option value="Dropped">Dropped</option>
+                <option value="Unassigned">Unassigned Tutor</option>
+            </select>
+            <select class="status-select admin-select" style="min-width:140px;"
+                    @bind="filterCountry" @bind:after="ApplyFilter">
+                <option value="">All Countries</option>
+                @foreach (var c in Countries)
+                {
+                    <option value="@c">@c</option>
+                }
+            </select>
+            <select class="status-select admin-select" style="min-width:145px;"
+                    @bind="dateFilter" @bind:after="ApplyFilter">
+                <option value="">All Time</option>
+                <option value="Today">Today</option>
+                <option value="Week">This Week</option>
+                <option value="Month">This Month</option>
+            </select>
+            <button class="btn-admin-refresh" @onclick="Load" style="border-radius:.75rem;">
+                <i class="bi bi-arrow-clockwise me-2"></i>Refresh
+            </button>
+        </div>
+    </div>
+
+    <AdminNotice Message="@msg" IsError="@isErr" Icon="@(isErr ? "bi-exclamation-circle-fill" : "bi-check-circle-fill")" CssClass="mb-4" Style="border-radius:.75rem;" OnClose="() => msg = string.Empty" />
+
+    @if (rowsFiltered.Count == 0)
+    {
+        <AdminEmptyState Icon="bi-inbox"
+                         Title="No Enrollments Found"
+                         Message="No enrollments match these filters. Clear filters or wait for new submissions."
+                         Style="border-radius:1rem;border:2px dashed var(--ea-cloud);"
+                         IconStyle="font-size:3rem;"
+                         TitleStyle="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;color:var(--ea-midnight);"
+                         MessageStyle="color:var(--ea-steel);" />
+    }
+    else
+    {
+        <div style="background:#fff;border:1.5px solid var(--ea-cloud);border-radius:1rem;overflow:hidden;box-shadow:0 2px 8px rgba(10,22,40,.04);">
+            <table class="admin-table-modern">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Contact</th>
+                        <th>Programme</th>
+                        <th>Course</th>
+                        <th>Status</th>
+                        <th>Submitted</th>
+                        <th style="text-align:center;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in rowsFiltered)
+                    {
+                        <tr @key="r.Id" class="status-row @RowStatusCss(r.Status) @(IsIncomplete(r) ? "row-incomplete" : "")">
+                            <td>
+                                <div style="display:flex;align-items:center;">
+                                    <span class="student-badge">@Initial(r.StudentName)</span>
+                                    <div>
+                                        <strong style="color:var(--ea-midnight);display:block;font-weight:700;">@r.StudentName</strong>
+                                        @if (IsIncomplete(r))
+                                        {
+                                            <span class="row-warning" title="Missing important student information"><i class="bi bi-exclamation-triangle-fill"></i> Incomplete</span>
+                                        }
+                                        @if (!string.IsNullOrEmpty(r.StudentAge))
+                                        {
+                                            <span style="font-size:.8rem;color:var(--ea-steel);">@r.StudentAge</span>
+                                        }
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div style="font-size:.85rem;">
+                                    <a href="mailto:@r.Email" style="color:var(--ea-electric);text-decoration:none;font-weight:700;display:block;margin-bottom:.25rem;">@r.Email</a>
+                                    <span style="color:var(--ea-steel);display:block;margin-bottom:.35rem;">@r.CountryCode @r.WhatsAppNumber</span>
+                                    <span class="pill-badge" style="background:var(--ea-bg-subtle);color:var(--ea-electric);">@r.Country</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="pill-badge" style="background:@(r.CourseType == "Quran" ? "var(--ea-bg-subtle)" : "rgba(0,184,204,.1)");color:@(r.CourseType == "Quran" ? "var(--ea-electric)" : "var(--ea-cyan)");">
+                                    <i class="bi @(r.CourseType == "Quran" ? "bi-book-half" : "bi-mortarboard-fill") me-1"></i>
+                                    @(r.CourseType == "Quran" ? "Quran" : "Academic")
+                                </span>
+                            </td>
+                            <td style="font-weight:700;color:var(--ea-midnight);font-size:.85rem;">@r.SelectedCourse</td>
+                            <td>
+                                <span class="status-pill @StatusCss(r.Status)">@r.Status</span>
+                                @if (!string.IsNullOrWhiteSpace(r.AdminNotes))
+                                {
+                                    <span class="note-dot" title="Admin notes added"><i class="bi bi-journal-text"></i></span>
+                                }
+                                @if (NeedsAttention(r))
+                                {
+                                    <span class="priority-badge">Needs attention</span>
+                                }
+                                @if (r.AssignedTutorId is null)
+                                {
+                                    <span class="priority-badge tutor-warning">No tutor</span>
+                                }
+                            </td>
+                            <td style="color:var(--ea-steel);font-size:.85rem;">@r.EnrolledAt.ToLocalTime().ToString("dd MMM yyyy")</td>
+                            <td>
+                                <div class="row-action-group compact-actions">
+                                    <button class="btn-row-action view" title="View details" @onclick='() => Nav.NavigateTo($"/admin/enrollments/{r.Id}")'>
+                                        <i class="bi bi-eye"></i><span>View</span>
+                                    </button>
+                                     <button class="btn-row-action mail" title="Email student" @onclick="() => OpenEmailModal(r)">
+                                        <i class="bi bi-envelope"></i><span>Email</span>
+                                    </button>
+                                    <button class="btn-row-action whatsapp" title="WhatsApp student" @onclick="() => OpenWhatsApp(r)">
+                                        <i class="bi bi-whatsapp"></i><span>WhatsApp</span>
+                                    </button>
+                                    <button class="btn-row-action delete icon-only" title="Delete" aria-label="Delete enrollment" @onclick="() => AskDelete(r.Id, r.StudentName)">
+                                        <i class="bi bi-trash3-fill"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <!-- Email Modal -->
+    @if (emailTarget is not null)
+    {
+        <div class="modal-overlay" @onclick="CloseEmailModal">
+            <div class="modal-box" @onclick:stopPropagation style="max-width:540px;text-align:left;border-radius:1rem;">
+                <h5 style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;margin-bottom:.5rem;font-size:1.25rem;">
+                    <i class="bi bi-envelope-fill me-2" style="color:var(--ea-electric);"></i>Send Email
+                </h5>
+                <p style="color:var(--ea-steel);font-size:.9rem;margin-bottom:1.5rem;">To: <strong>@emailTarget.Email</strong> (<span style="color:var(--ea-midnight);">@emailTarget.StudentName</span>)</p>
+                <div class="field-group">
+                    <label class="field-label" style="font-weight:700;">Template</label>
+                    <select class="field-input" @onchange="OnEnrollmentTemplateChange" style="border-radius:.75rem;">
+                        <option value="1">Enrollment Confirmed</option>
+                        <option value="2">Teacher Assigned</option>
+                        <option value="3">Payment / Schedule Follow-up</option>
+                        <option value="4">Custom Message</option>
+                    </select>
+                </div>
+                <div class="field-group">
+                    <label class="field-label" style="font-weight:700;">Subject</label>
+                    <input class="field-input" @bind="emailSubject" style="border-radius:.75rem;" />
+                </div>
+                <div class="field-group">
+                    <label class="field-label" style="font-weight:700;">Message</label>
+                    <textarea class="field-input" rows="6" @bind="emailBody" style="resize:vertical;min-height:120px;border-radius:.75rem;"></textarea>
+                </div>
+                @if (!string.IsNullOrEmpty(emailMsg))
+                {
+                    <div class="@(emailErr ? "alert-error" : "alert-success")" style="border-radius:.75rem;margin-bottom:1rem;">
+                        <i class="bi @(emailErr ? "bi-exclamation-circle-fill" : "bi-check-circle-fill") me-2"></i>@emailMsg
+                    </div>
+                }
+                <div style="display:flex;gap:.75rem;justify-content:flex-end;margin-top:1.5rem;">
+                    <button class="btn-modal-cancel" @onclick="CloseEmailModal" style="border-radius:.75rem;">Cancel</button>
+                    <button class="btn-form-primary" style="padding:.75rem 1.5rem;border-radius:.75rem;font-weight:700;" @onclick="SendEmail" disabled="@emailBusy">
+                        @if (emailBusy)
+                        {
+                            <span class="spinner-border spinner-border-sm me-2"></span>
+                        }
+                        <i class="bi bi-send me-1"></i>Send
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+
+    <AdminDeleteModal Show="@delId.HasValue"
+                      Busy="@delBusy"
+                      Title="Delete Enrollment?"
+                      MessageStart="Permanently delete"
+                      ItemName="@delName"
+                      MessageEnd="'s enrollment? This cannot be undone."
+                      OnCancel="CancelDelete"
+                      OnConfirm="DoDel" />
+}
+
+@code {
+    private List<Enrollment> rows = new();
+    private List<Enrollment> rowsFiltered = new();
+    private List<Tutor> tutors = new();
+    private bool loading = true, isErr, delBusy;
+    private string msg = "", delName = "", searchTerm = "", filterStatus = "", filterCountry = "", activeCourseTab = "", dateFilter = "";
+    private int? delId;
+    private int quranTotal, academicTotal, activeTotal, onHoldTotal, completedTotal, droppedTotal, pendingTotal, trialTotal;
+    
+    private Enrollment? emailTarget;
+    private string emailSubject = "", emailBody = "", emailMsg = "";
+    private bool emailBusy, emailErr;
+    private List<string> Countries { get; set; } = new();
+
+    protected override Task OnInitializedAsync() => Load();
+
+    private Task Load()
+    {
+        return RunAuthorizedLoadAsync(async ct =>
+        {
+            rows = await EnrollSvc.GetAllAsync(ct);
+            tutors = await TutorSvc.GetAllAsync(ct);
+            Countries = rows
+                .Select(r => r.Country)
+                .Where(c => !string.IsNullOrWhiteSpace(c) && c != "—")
+                .Distinct()
+                .OrderBy(c => c)
+                .ToList();
+            UpdateTotals();
+            ApplyFilter();
+        },
+        () => loading = true,
+        () => loading = false,
+        ex => { msg = "Failed to load."; isErr = true; });
+    }
+
+    private void UpdateTotals()
+    {
+        quranTotal = rows.Count(r => IsCourse(r, AppConstants.Quran));
+        academicTotal = rows.Count(r => IsCourse(r, AppConstants.Academic));
+        activeTotal = rows.Count(r => IsStatus(r.Status, AppConstants.EnrollmentStatus.Active));
+        onHoldTotal = rows.Count(r => IsStatus(r.Status, AppConstants.EnrollmentStatus.OnHold));
+        completedTotal = rows.Count(r => IsStatus(r.Status, AppConstants.EnrollmentStatus.Completed));
+        droppedTotal = rows.Count(r => IsStatus(r.Status, AppConstants.EnrollmentStatus.Dropped));
+        pendingTotal = rows.Count(r => IsStatus(r.Status, AppConstants.EnrollmentStatus.PendingReview));
+        trialTotal = rows.Count(r => r.CameFromTrial);
+    }
+
+    private void SetCourseTab(string tab)
+    {
+        activeCourseTab = tab;
+        ApplyFilter();
+    }
+
+    private void SetDateFilter(string filter)
+    {
+        dateFilter = filter;
+        ApplyFilter();
+    }
+
+    private void ApplyFilter()
+    {
+        IEnumerable<Enrollment> query = rows;
+
+        query = activeCourseTab switch
+        {
+            "Quran" => query.Where(r => IsCourse(r, "Quran")),
+            "Academic" => query.Where(r => IsCourse(r, "Academic")),
+            "Active" => query.Where(r => IsStatus(r.Status, "Active")),
+            _ => query
+        };
+
+        if (IsStatus(filterStatus, "Unassigned"))
+            query = query.Where(r => r.AssignedTutorId is null);
+        else if (!string.IsNullOrWhiteSpace(filterStatus))
+            query = query.Where(r => IsStatus(r.Status, filterStatus));
+
+        if (!string.IsNullOrWhiteSpace(filterCountry))
+            query = query.Where(r => string.Equals(r.Country, filterCountry, StringComparison.OrdinalIgnoreCase));
+
+        query = query.Where(r => AppHelpers.MatchesDateFilter(r.EnrolledAt, dateFilter));
+
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            var term = searchTerm.Trim();
+            query = query.Where(r =>
+                Contains(r.StudentName, term) ||
+                Contains(r.ParentName, term) ||
+                Contains(r.Email, term) ||
+                Contains(r.SelectedCourse, term));
+        }
+
+        rowsFiltered = query.ToList();
+    }
+
+    private static bool Contains(string? value, string term)
+        => AppHelpers.Contains(value, term);
+
+    private static string Initial(string? value)
+        => string.IsNullOrWhiteSpace(value) ? "S" : value.Trim()[0].ToString().ToUpperInvariant();
+
+    private static bool IsStatus(string? value, string expected)
+        => AppHelpers.Same(value, expected);
+
+    private static bool IsCourse(Enrollment r, string course)
+        => AppHelpers.Same(r.CourseType, course);
+
+    private static bool NeedsAttention(Enrollment r)
+        => IsStatus(r.Status, AppConstants.EnrollmentStatus.PendingReview) && r.EnrolledAt.ToUniversalTime() < DateTime.UtcNow.AddDays(-2);
+
+    private static bool IsIncomplete(Enrollment r)
+        => string.IsNullOrWhiteSpace(r.Country)
+        || string.IsNullOrWhiteSpace(r.WhatsAppNumber)
+        || string.IsNullOrWhiteSpace(r.SelectedCourse);
+
+    private static string StatusCss(string? status) => UiCss.EnrollmentStatus(status);
+
+    private static string RowStatusCss(string? status) => UiCss.EnrollmentRow(status);
+
+    private static string WhatsAppUrl(string? code, string? number)
+        => AppHelpers.WhatsAppUrl(code, number, "Assalam Alaikum, this is Zam Zam Academy. We are contacting you about the enrollment details, teacher assignment, and class schedule.");
+
+    private void OpenWhatsApp(Enrollment r)
+    {
+        var url = WhatsAppUrl(r.CountryCode, r.WhatsAppNumber);
+        if (url == "#")
+        {
+            msg = "WhatsApp number is missing for this enrollment.";
+            isErr = true;
+            return;
+        }
+
+        Nav.NavigateTo(url, true);
+    }
+
+    private string GetTutorBg(string pref) => UiCss.TutorBg(pref);
+
+    private string GetTutorColor(string pref) => UiCss.TutorColor(pref);
+
+    private void OpenEmailModal(Enrollment r)
+    {
+        emailTarget = r;
+        ApplyEnrollmentTemplate(1);
+        emailMsg = ""; emailErr = false;
+    }
+
+    private void CloseEmailModal() { emailTarget = null; emailSubject = ""; emailBody = ""; emailMsg = ""; }
+
+    private void OnEnrollmentTemplateChange(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var idx)) ApplyEnrollmentTemplate(idx);
+    }
+
+    private void ApplyEnrollmentTemplate(int idx)
+    {
+        if (emailTarget is null) return;
+        (emailSubject, emailBody) = EmailTemplateBuilder.Enrollment(idx, emailTarget, AssignedTutor(emailTarget));
+    }
+
+    private string AssignedTutor(Enrollment r)
+        => tutors.FirstOrDefault(t => t.Id == r.AssignedTutorId)?.Name ?? AppConstants.Unassigned;
+
+    private async Task SendEmail()
+    {
+        if (emailTarget is null) return;
+        if (string.IsNullOrWhiteSpace(emailSubject) || string.IsNullOrWhiteSpace(emailBody))
+        { emailMsg = "Subject and message are required."; emailErr = true; return; }
+        emailBusy = true; emailMsg = "";
+        try
+        {
+            await EmailSvc.SendEmailAsync(emailTarget.Email, emailSubject, emailBody);
+            emailMsg = "Email sent successfully!"; emailErr = false;
+        }
+        catch (Exception ex) { emailMsg = $"Failed: {ex.Message}"; emailErr = true; }
+        finally { emailBusy = false; }
+    }
+
+    private void AskDelete(int id, string name) { delId = id; delName = name; }
+    private void CancelDelete() { delId = null; delName = ""; }
+
+    private async Task DoDel()
+    {
+        if (!delId.HasValue) return;
+        delBusy = true;
+        try
+        {
+            var id = delId.Value;
+            var (ok, m) = await EnrollSvc.DeleteAsync(id, PageCancellationToken);
+            msg = m; isErr = !ok;
+            if (ok) { rows.RemoveAll(r => r.Id == id); UpdateTotals(); ApplyFilter(); CancelDelete(); }
+        }
+        catch (OperationCanceledException) { }
+        catch { msg = "Delete failed."; isErr = true; }
+        finally { delBusy = false; }
+    }
+}

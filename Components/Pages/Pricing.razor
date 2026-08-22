@@ -1,0 +1,175 @@
+@page "/pricing"
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+
+<PageTitle>Pricing - Zam Zam Academy</PageTitle>
+
+<section class="premium-page-hero pricing-hero-final">
+    <div class="hero-glow one"></div>
+    <div class="hero-glow two"></div>
+    <div class="container-xl" style="position:relative;z-index:2;">
+        <div style="text-align:center;max-width:760px;margin:0 auto;">
+            <div class="hero-badge"><i class="bi bi-cash-coin"></i> Simple Monthly Pricing</div>
+            <h1 class="premium-page-title">Clear Packages for Every Learner</h1>
+            <p class="premium-page-sub">Quran, school support, and exam preparation with simple prices parents can understand before booking.</p>
+            <div class="premium-hero-actions">
+                <button class="btn-hero-primary" @onclick='() => Nav.NavigateTo("/enroll")'><i class="bi bi-calendar-check me-2"></i>Enroll Now</button>
+                <button class="btn-hero-ghost" @onclick='() => Nav.NavigateTo("/courses")'><i class="bi bi-book me-2"></i>View Courses</button>
+            </div>
+            <div class="pricing-hero-points">
+                <span><i class="bi bi-check-circle-fill"></i> Fixed Quran package</span>
+                <span><i class="bi bi-clock-fill"></i> 30 minute Quran classes</span>
+                <span><i class="bi bi-mortarboard-fill"></i> Academic hourly support</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="plans" class="premium-page-section" style="scroll-margin-top:90px;">
+    <div class="container-xl">
+        <div class="pricing-section-head">
+            <p class="section-tag">Packages</p>
+            <h2 class="section-title">Two Simple Ways to Pay</h2>
+            <p class="pricing-lead">
+                Quran classes use a fixed monthly package. Academic tutoring is charged hourly based on the student's level.
+            </p>
+        </div>
+        <div class="pricing-toggle-wrap">
+            <div class="pricing-toggle" role="tablist" aria-label="Pricing category">
+                <button type="button" role="tab" class="pricing-toggle-btn @(PricingTab == "quran" ? "active" : "")"
+                        aria-selected="@(PricingTab == "quran")" @onclick='() => PricingTab = "quran"'>
+                    <i class="bi bi-book-half"></i> Quran &amp; Arabic
+                </button>
+                <button type="button" role="tab" class="pricing-toggle-btn @(PricingTab == "academic" ? "active" : "")"
+                        aria-selected="@(PricingTab == "academic")" @onclick='() => PricingTab = "academic"'>
+                    <i class="bi bi-mortarboard-fill"></i> Academics
+                </button>
+            </div>
+        </div>
+
+        @if (PricingTab == "quran")
+        {
+        <div class="pricing-block">
+            <h3 class="pricing-block-title">Quran &amp; Arabic Subscription Plans</h3>
+            <p class="pricing-block-sub">Choose how many days a week your child learns &mdash; pricing depends on days per week and language track.</p>
+            <div class="plan-list">
+                @foreach (var plan in quranPlans)
+                {
+                    <article class="plan-row @(plan.Featured ? "featured" : "")">
+                        @if (plan.Featured)
+                        {
+                            <span class="plan-badge"><i class="bi bi-star-fill"></i> Most Popular</span>
+                        }
+                        <div class="plan-info">
+                            <span class="plan-days">@plan.Days Days Per Week</span>
+                            <span class="plan-classes">@plan.ClassesPerMonth live classes / month</span>
+                        </div>
+                        <div class="plan-prices">
+                            <div class="plan-price">
+                                <strong>&pound;@plan.NonArabPrice</strong>
+                                <small>Non-Arabic Speakers /mo</small>
+                            </div>
+                            <div class="plan-price">
+                                <strong>&pound;@plan.ArabPrice</strong>
+                                <small>Arabic Speakers /mo</small>
+                            </div>
+                        </div>
+                        <ul class="plan-features">
+                            <li><i class="bi bi-check-circle-fill"></i>One-on-one live sessions</li>
+                            <li><i class="bi bi-check-circle-fill"></i>Qualified teacher</li>
+                            <li><i class="bi bi-check-circle-fill"></i>Monthly progress report</li>
+                            <li><i class="bi bi-check-circle-fill"></i>Flexible timings</li>
+                        </ul>
+                        <button class="btn-form-primary" @onclick='() => Nav.NavigateTo("/enroll")'>Enroll Now</button>
+                    </article>
+                }
+            </div>
+        </div>
+        }
+
+        @if (PricingTab == "academic")
+        {
+        <div class="pricing-block pricing-block--academic">
+            <article class="pricing-tier pricing-academic-card">
+                <span>Academic Hourly Tutoring</span>
+                <h2>&pound;10-&pound;15/hour</h2>
+                <p class="pricing-main-line">Choose the level first, then book the subject and time slot that fits your child.</p>
+                <div class="pricing-rate-list">
+                    <div><strong>Grade 1-8</strong><span>&pound;10/hour</span></div>
+                    <div><strong>O Level / IGCSE</strong><span>&pound;12/hour</span></div>
+                    <div><strong>A Level</strong><span>&pound;15/hour</span></div>
+                </div>
+                <button class="btn-form-primary" @onclick='() => Nav.NavigateTo("/courses")'>View Courses</button>
+            </article>
+        </div>
+        }
+
+        <div class="pricing-note-strip">
+            <i class="bi bi-info-circle-fill"></i>
+            <span>Free trial is available before enrollment. Final schedule and teacher are confirmed by the admin team.</span>
+            <button @onclick='() => Nav.NavigateTo("/enroll")'>Enroll Now</button>
+        </div>
+    </div>
+</section>
+
+<style>
+    .pricing-toggle-wrap { text-align: center; margin-bottom: 2.5rem; }
+    .pricing-toggle {
+        display: inline-flex; gap: .35rem; padding: .35rem;
+        background: var(--ea-bg-subtle); border: 1px solid var(--ea-card-border); border-radius: var(--radius-pill);
+    }
+    .pricing-toggle-btn {
+        display: inline-flex; align-items: center; gap: .5rem; border: none; background: transparent; cursor: pointer;
+        font-family: var(--font-heading); font-weight: 700; font-size: .9rem; color: var(--ea-steel);
+        padding: .6rem 1.4rem; border-radius: var(--radius-pill);
+        transition: background .2s ease, color .2s ease, box-shadow .2s ease;
+    }
+    .pricing-toggle-btn.active { background: var(--ea-electric); color: #fff; box-shadow: 0 4px 12px rgba(var(--ea-electric-rgb), .28); }
+    .pricing-toggle-btn:not(.active):hover { color: var(--ea-electric); }
+
+    /* ---- Packages section polish ---- */
+    .pricing-section-head { text-align: center; margin-bottom: 2rem; }
+    .pricing-lead { color: var(--ea-steel); max-width: 680px; margin: .75rem auto 0; line-height: 1.7; }
+    .pricing-block { max-width: 900px; margin: 0 auto 3rem; }
+    .pricing-block--academic { max-width: 420px; margin-bottom: 0; }
+    .pricing-block-title { text-align: center; font-family: var(--font-heading); font-weight: 800; letter-spacing: var(--font-heading-spacing); color: var(--ea-midnight); margin: 0 0 .5rem; }
+    .pricing-block-sub { text-align: center; color: var(--ea-steel); margin: 0 0 1.75rem; }
+
+    /* ---- Recommended plan highlight + on-palette plan rows (EPIC 6) ---- */
+    .plan-row { position: relative; }
+    .plan-list { padding-top: .35rem; }
+    .plan-row.featured {
+        border-color: var(--ea-electric) !important;
+        box-shadow: 0 0 0 1px var(--ea-electric), 0 16px 40px rgba(var(--ea-electric-rgb), .16) !important;
+        background: linear-gradient(180deg, rgba(var(--ea-electric-rgb), .045), #fff 55%) !important;
+    }
+    .plan-badge {
+        position: absolute; top: -12px; left: 2rem; z-index: 2;
+        display: inline-flex; align-items: center; gap: .35rem;
+        padding: .32rem .8rem; border-radius: 999px;
+        background: linear-gradient(135deg, var(--ea-amber), var(--ea-amber-2)); color: #fff;
+        font-family: var(--font-heading); font-weight: 800; font-size: .7rem; letter-spacing: .05em; text-transform: uppercase;
+        box-shadow: 0 6px 16px rgba(240, 168, 46, .34);
+    }
+    .plan-badge i { font-size: .68rem; }
+    .plan-price strong { color: var(--ea-electric) !important; }
+    .plan-features li i { color: var(--ea-emerald) !important; }
+    @@media (max-width: 900px) { .plan-badge { left: 50%; transform: translateX(-50%); } }
+</style>
+
+@code {
+    private string PricingTab = "quran";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && new Uri(Nav.Uri).Fragment == "#plans")
+            await JS.InvokeVoidAsync("smoothScrollToId", "plans");
+    }
+
+    private static readonly (int Days, int ClassesPerMonth, int NonArabPrice, int ArabPrice, bool Featured)[] quranPlans =
+    [
+        (3, 12, 30, 60, false),
+        (4, 16, 40, 80, true),
+        (5, 20, 50, 100, false)
+    ];
+}

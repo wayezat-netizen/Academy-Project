@@ -1,0 +1,565 @@
+﻿@page "/admin/trials"
+@layout AdminLayout
+@inherits ZamZamAcademy.Components.AdminPageBase
+@inject TrialService TrialSvc
+@inject TutorService TutorSvc
+@inject EmailService EmailSvc
+
+<PageTitle>Trial Requests — Zam Zam Academy Admin</PageTitle>
+
+<style>
+    .trials-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+        background: #fff;
+        border: 1.5px solid var(--ea-cloud);
+        border-radius: 1rem;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 2px 8px rgba(10, 22, 40, 0.04);
+    }
+    
+    .trials-header-search {
+        flex: 1;
+        min-width: 200px;
+    }
+    
+    .trials-header-filters {
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+    
+    .admin-table-premium {
+        width: 100%;
+        border-collapse: collapse;
+        background: #fff;
+    }
+    
+        .admin-table-premium thead {
+            background: linear-gradient(90deg, var(--ea-midnight), #0d2a6b);
+            border-bottom: 2px solid var(--ea-electric);
+        }
+    
+            .admin-table-premium thead th {
+                padding: 1.25rem;
+                font-size: 0.75rem;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.08em;
+                color: #fff;
+                text-align: left;
+                white-space: nowrap;
+            }
+    
+        .admin-table-premium tbody td {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--ea-cloud);
+            vertical-align: middle;
+            font-size: 0.9rem;
+        }
+    
+        .admin-table-premium tbody tr {
+            transition: background 0.2s ease;
+        }
+    
+            .admin-table-premium tbody tr:hover {
+                background: var(--ea-bg-subtle);
+            }
+    
+            .admin-table-premium tbody tr:last-child td {
+                border-bottom: none;
+            }
+    
+    .row-name {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    .row-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 0.85rem;
+        color: #fff;
+        background: linear-gradient(135deg, var(--ea-electric), var(--ea-cyan));
+        flex-shrink: 0;
+    }
+    
+    .btn-table-icon {
+        background: var(--ea-bg-subtle);
+        color: var(--ea-electric);
+        border: 1px solid var(--ea-cloud);
+        border-radius: 0.5rem;
+        width: 36px;
+        height: 36px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-size: 0.9rem;
+        margin-right: 0.5rem;
+        transition: all 0.2s ease;
+    }
+    
+        .btn-table-icon:hover {
+            background: var(--ea-electric);
+            color: #fff;
+            border-color: var(--ea-electric);
+            transform: translateY(-2px);
+        }
+    
+    .table-email {
+        color: var(--ea-electric);
+        text-decoration: none;
+        font-weight: 600;
+        transition: color 0.2s ease;
+    }
+    
+        .table-email:hover {
+            color: var(--ea-electric-hover);
+            text-decoration: underline;
+        }
+    
+    .expanded-details {
+        background: var(--ea-bg-surface);
+        padding: 1.5rem;
+    }
+</style>
+
+@if (loading)
+{
+    <SkeletonLoader Items="6" GridClass="table" />
+}
+else
+{
+    <div class="page-heading page-accent trials">
+        <div>
+            <h4 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:1.75rem;font-weight:800;margin:0 0 .5rem;">Trial Requests</h4>
+            <p style="color:var(--ea-steel);margin:0;">@rowsFiltered.Count of @VisibleTotal request(s) shown. Setting status to "Enrolled" auto-creates an enrollment.</p>
+        </div>
+        <button class="btn-admin-refresh admin-add-button" @onclick='() => Nav.NavigateTo("/contact")'>
+            <i class="bi bi-plus-lg me-2"></i>Add Trial
+        </button>
+    </div>
+
+    <section class="admin-command-panel trials">
+        <div class="admin-command-summary">
+            <div class="summary-chip info"><strong>@rows.Count(IsActiveTrialRow)</strong><span>Active</span></div>
+            <div class="summary-chip gold"><strong>@pendingCount</strong><span>Pending</span></div>
+            <div class="summary-chip cyan"><strong>@enrolledCount</strong><span>Enrolled</span></div>
+            <div class="summary-chip danger"><strong>@rows.Count(IsRecycleStatus)</strong><span>Recycle</span></div>
+        </div>
+        <div class="admin-command-filters">
+            <div class="admin-tab-strip compact">
+                <button class="admin-tab @(courseFilter == "" ? "active" : "")" @onclick='() => SetCourseFilter("")'>All <span>@rows.Count(IsActiveTrialRow)</span></button>
+                <button class="admin-tab quran @(courseFilter == "Quran" ? "active" : "")" @onclick='() => SetCourseFilter("Quran")'>Quran <span>@rows.Count(r => IsActiveTrialRow(r) && IsQuran(r))</span></button>
+                <button class="admin-tab academic @(courseFilter == "Academic" ? "active" : "")" @onclick='() => SetCourseFilter("Academic")'>Academic <span>@rows.Count(r => IsActiveTrialRow(r) && IsAcademic(r))</span></button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Filter Bar -->
+    <div class="trials-header">
+        <input class="field-input trials-header-search" placeholder="🔍 Search name or email..."
+               @bind="searchTerm" @bind:event="oninput" @bind:after="ApplyFilter"
+               style="padding:.625rem 1rem;border-radius:.75rem;" />
+        <div class="trials-header-filters">
+            <select class="status-select admin-select" style="min-width:160px;"
+                    @bind="filterStatus" @bind:after="ApplyFilter">
+                <option value="">All Active Trials</option>
+                <option value="@RecycleFilter">Recycle Bin (@rows.Count(IsRecycleStatus))</option>
+                <option value="Pending">Pending (@pendingCount)</option>
+                <option value="Approved">Approved</option>
+                <option value="Scheduled">Scheduled</option>
+                <option value="Trial Completed">Trial Completed</option>
+                <option value="Follow Up Sent">Follow Up Sent</option>
+            </select>
+            <select class="status-select admin-select" style="min-width:140px;"
+                    @bind="filterCountry" @bind:after="ApplyFilter">
+                <option value="">All Countries</option>
+                @foreach (var c in Countries)
+                {
+                    <option value="@c">@c</option>
+                }
+            </select>
+            <select class="status-select admin-select" style="min-width:150px;"
+                    @bind="dateFilter" @bind:after="ApplyFilter">
+                <option value="">All Time</option>
+                <option value="Today">Today</option>
+                <option value="Week">This Week</option>
+                <option value="Month">This Month</option>
+                <option value="NeedsAction">Needs Action</option>
+            </select>
+            <button class="btn-admin-refresh" @onclick="Load" style="border-radius:.75rem;">
+                <i class="bi bi-arrow-clockwise me-2"></i>Refresh
+            </button>
+        </div>
+    </div>
+
+    <AdminNotice Message="@msg" IsError="@isErr" Icon="@(isErr ? "bi-exclamation-circle-fill" : "bi-check-circle-fill")" CssClass="mb-4" Style="border-radius:.75rem;" OnClose="() => msg = string.Empty" />
+
+    @if (rowsFiltered.Count == 0)
+    {
+        <AdminEmptyState Icon="bi-calendar-x"
+                         Title="No Trial Requests Found"
+                         Message="No trial requests match these filters. Clear filters or wait for new submissions."
+                         Style="border-radius:1rem;border:2px dashed var(--ea-cloud);"
+                         IconStyle="font-size:3rem;"
+                         TitleStyle="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;color:var(--ea-midnight);"
+                         MessageStyle="color:var(--ea-steel);" />
+    }
+    else
+    {
+        <div style="background:#fff;border:1.5px solid var(--ea-cloud);border-radius:1rem;overflow:hidden;box-shadow:0 2px 8px rgba(10,22,40,.04);">
+            <table class="admin-table-premium">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Contact</th>
+                        <th>Course</th>
+                        <th>Submitted</th>
+                        <th>Status</th>
+                        <th>Meet Link</th>
+                        <th style="text-align:center;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in rowsFiltered)
+                    {
+                        <tr @key="r.Id" class="status-row @RowStatusCss(r.Status) @(IsIncomplete(r) ? "row-incomplete" : "")">
+                            <td>
+                                <div class="row-name">
+                                    <div class="row-avatar">@Initial(r.StudentName)</div>
+                                    <div>
+                                        <strong style="color:var(--ea-midnight);display:block;">@r.StudentName</strong>
+                                        @if (IsIncomplete(r))
+                                        {
+                                            <span class="row-warning" title="Missing important trial information"><i class="bi bi-exclamation-triangle-fill"></i> Incomplete</span>
+                                        }
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <a href="mailto:@r.Email" class="table-email">@r.Email</a>
+                                <span class="subtle-line">@(string.IsNullOrWhiteSpace(r.WhatsAppNumber) ? "No WhatsApp" : $"{r.CountryCode} {r.WhatsAppNumber}")</span>
+                            </td>
+                            <td style="color:var(--ea-steel);font-size:.85rem;">@(r.CourseOfInterest ?? "—")</td>
+                            <td style="color:var(--ea-steel);font-size:.85rem;">@r.RequestedAt.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")</td>
+                            <td>
+                                <span class="status-pill @StatusCss(r.Status)">@r.Status</span>
+                                @if (NeedsAttention(r))
+                                {
+                                    <span class="priority-badge">Needs action</span>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(r.AdminNotes))
+                                {
+                                    <span class="note-dot" title="Admin notes added"><i class="bi bi-journal-text"></i></span>
+                                }
+                            </td>
+                            <td>
+                                @if (!string.IsNullOrWhiteSpace(r.MeetLink))
+                                {
+                                    <span class="status-pill success">Added</span>
+                                }
+                                else if (MissingMeetLink(r))
+                                {
+                                    <span class="priority-badge">Needed</span>
+                                }
+                                else
+                                {
+                                    <span class="subtle-line">Not set</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="row-action-group compact-actions">
+                                    <button class="btn-row-action view" title="View details" @onclick='() => Nav.NavigateTo($"/admin/trials/{r.Id}")'>
+                                        <i class="bi bi-eye"></i><span>View</span>
+                                    </button>
+                                     <button class="btn-row-action mail" title="Email student" @onclick="() => OpenEmail(r)">
+                                        <i class="bi bi-envelope"></i><span>Email</span>
+                                    </button>
+                                    <button class="btn-row-action whatsapp" title="WhatsApp student" @onclick="() => OpenWhatsApp(r)">
+                                        <i class="bi bi-whatsapp"></i><span>WhatsApp</span>
+                                    </button>
+                                    <button class="btn-row-action delete icon-only" title="Delete" aria-label="Delete trial request" @onclick="() => AskDel(r.Id, r.StudentName)">
+                                        <i class="bi bi-trash3-fill"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <!-- Email Modal -->
+    @if (emailTarget is not null)
+    {
+        <div class="modal-overlay" @onclick="CloseEmail">
+            <div class="modal-box" @onclick:stopPropagation style="max-width:540px;text-align:left;border-radius:1rem;">
+                <h5 style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;margin-bottom:.5rem;font-size:1.25rem;">
+                    <i class="bi bi-envelope-fill me-2" style="color:var(--ea-electric);"></i>Send Email
+                </h5>
+                <p style="color:var(--ea-steel);font-size:.9rem;margin-bottom:1.5rem;">To: <strong>@emailTarget.Email</strong> (<span style="color:var(--ea-midnight);">@emailTarget.StudentName</span>)</p>
+                <div class="field-group">
+                    <label class="field-label" style="font-weight:700;">Template</label>
+                    <select class="field-input" @onchange="OnTemplateChange" style="border-radius:.75rem;">
+                        <option value="1">Trial Approved — Send Meet Link</option>
+                        <option value="2">Trial Reminder</option>
+                        <option value="3">Follow Up After Trial</option>
+                        <option value="4">Enrollment Success</option>
+                        <option value="5">Custom Message</option>
+                    </select>
+                </div>
+                <div class="field-group">
+                    <label class="field-label" style="font-weight:700;">Subject</label>
+                    <input class="field-input" @bind="emailSubject" style="border-radius:.75rem;" />
+                </div>
+                <div class="field-group">
+                    <label class="field-label" style="font-weight:700;">Message</label>
+                    <textarea class="field-input" rows="6" @bind="emailBody" style="resize:vertical;min-height:120px;border-radius:.75rem;"></textarea>
+                </div>
+                @if (!string.IsNullOrEmpty(emailMsg))
+                {
+                    <div class="@(emailErr ? "alert-error" : "alert-success")" style="border-radius:.75rem;margin-bottom:1rem;">
+                        <i class="bi @(emailErr ? "bi-exclamation-circle-fill" : "bi-check-circle-fill") me-2"></i>@emailMsg
+                    </div>
+                }
+                <div style="display:flex;gap:.75rem;justify-content:flex-end;margin-top:1.5rem;">
+                    <button class="btn-modal-cancel" @onclick="CloseEmail" style="border-radius:.75rem;">Cancel</button>
+                    <button class="btn-form-primary" style="padding:.75rem 1.5rem;border-radius:.75rem;font-weight:700;" @onclick="SendEmail" disabled="@emailBusy">
+                        @if (emailBusy)
+                        {
+                            <span class="spinner-border spinner-border-sm me-2"></span>
+                        }
+                        <i class="bi bi-send me-1"></i>Send Email
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+
+    <AdminDeleteModal Show="@delId.HasValue"
+                      Busy="@delBusy"
+                      Title="Delete Trial Request?"
+                      MessageStart="Permanently delete"
+                      ItemName="@delName"
+                      MessageEnd="'s request? This cannot be undone."
+                      OnCancel="CancelDel"
+                      OnConfirm="DoDel" />
+}
+
+@code {
+    private List<TrialRequest> rows = new();
+    private List<TrialRequest> rowsFiltered = new();
+    private List<Tutor> tutors = new();
+    private bool loading = true, isErr, delBusy;
+    private string msg = "", delName = "", searchTerm = "", filterStatus = "", filterCountry = "", dateFilter = "", courseFilter = "";
+    private int? delId;
+    private int pendingCount, approvedCount, completedCount, enrolledCount, missingMeetCount;
+    private List<string> Countries { get; set; } = new();
+    private const string RecycleFilter = "__Recycle";
+
+    private TrialRequest? emailTarget;
+    private string emailSubject = "", emailBody = "", emailMsg = "";
+    private bool emailBusy, emailErr;
+    protected override Task OnInitializedAsync() => Load();
+
+    private Task Load()
+    {
+        return RunAuthorizedLoadAsync(async ct =>
+        {
+            rows = await TrialSvc.GetAllAsync(ct);
+            tutors = await TutorSvc.GetAllAsync(ct);
+            Countries = rows.Select(r => r.Country).Where(c => !string.IsNullOrWhiteSpace(c)).Distinct().OrderBy(c => c).ToList();
+            UpdateTotals();
+            ApplyFilter();
+        },
+        () => loading = true,
+        () => loading = false,
+        ex => { msg = "Failed to load."; isErr = true; });
+    }
+
+    private void UpdateTotals()
+    {
+        pendingCount = rows.Count(r => IsActiveTrialRow(r) && IsStatus(r.Status, AppConstants.TrialStatus.Pending));
+        approvedCount = rows.Count(r => IsActiveTrialRow(r) && IsStatus(r.Status, AppConstants.TrialStatus.Approved));
+        completedCount = rows.Count(r => IsActiveTrialRow(r) && IsStatus(r.Status, AppConstants.TrialStatus.TrialCompleted));
+        enrolledCount = rows.Count(r => IsStatus(r.Status, AppConstants.TrialStatus.Enrolled));
+        missingMeetCount = rows.Count(r => IsActiveTrialRow(r) && MissingMeetLink(r));
+    }
+
+    private void SetDateFilter(string filter)
+    {
+        dateFilter = filter;
+        ApplyFilter();
+    }
+
+    private void SetCourseFilter(string filter)
+    {
+        courseFilter = filter;
+        ApplyFilter();
+    }
+
+    private void ApplyFilter()
+    {
+        var showingRecycle = filterStatus == RecycleFilter;
+        IEnumerable<TrialRequest> query = showingRecycle
+            ? rows.Where(IsRecycleStatus)
+            : rows.Where(IsActiveTrialRow);
+
+        query = courseFilter switch
+        {
+            "Quran" => query.Where(IsQuran),
+            "Academic" => query.Where(IsAcademic),
+            _ => query
+        };
+
+        if (!showingRecycle && !string.IsNullOrWhiteSpace(filterStatus))
+            query = query.Where(r => IsStatus(r.Status, filterStatus));
+
+        if (!string.IsNullOrWhiteSpace(filterCountry))
+            query = query.Where(r => string.Equals(r.Country, filterCountry, StringComparison.OrdinalIgnoreCase));
+
+        query = dateFilter == "NeedsAction"
+            ? query.Where(NeedsAttention)
+            : query.Where(r => AppHelpers.MatchesDateFilter(r.RequestedAt, dateFilter));
+
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            var term = searchTerm.Trim();
+            query = query.Where(r =>
+                Contains(r.StudentName, term) ||
+                Contains(r.Email, term) ||
+                Contains(r.ParentName, term) ||
+                Contains(r.CourseOfInterest, term));
+        }
+
+        rowsFiltered = query.ToList();
+    }
+
+    private int VisibleTotal => filterStatus == RecycleFilter
+        ? rows.Count(IsRecycleStatus)
+        : rows.Count(IsActiveTrialRow);
+
+    private static bool Contains(string? value, string term)
+        => AppHelpers.Contains(value, term);
+
+    private static string Initial(string? value)
+        => string.IsNullOrWhiteSpace(value) ? "S" : value.Trim()[0].ToString().ToUpperInvariant();
+
+    private static bool IsStatus(string? value, string expected)
+        => AppHelpers.Same(value, expected);
+
+    private static bool IsQuran(TrialRequest r)
+        => AppHelpers.IsQuranCourse(r.CourseType, r.CourseOfInterest);
+
+    private static bool IsAcademic(TrialRequest r) => AppHelpers.IsAcademicCourse(r.CourseType, r.CourseOfInterest);
+
+    private static bool IsRecycleStatus(TrialRequest r)
+        => IsStatus(r.Status, AppConstants.TrialStatus.Closed) || IsStatus(r.Status, AppConstants.TrialStatus.NotInterested);
+
+    private static bool IsActiveTrialRow(TrialRequest r)
+        => !IsStatus(r.Status, AppConstants.TrialStatus.Enrolled) && !IsRecycleStatus(r);
+
+    private static bool MissingMeetLink(TrialRequest r)
+        => (IsStatus(r.Status, AppConstants.TrialStatus.Approved) || IsStatus(r.Status, AppConstants.TrialStatus.Scheduled)) && string.IsNullOrWhiteSpace(r.MeetLink);
+
+    private static bool NeedsAttention(TrialRequest r)
+        => (IsStatus(r.Status, AppConstants.TrialStatus.Pending) && r.RequestedAt.ToUniversalTime() < DateTime.UtcNow.AddDays(-2))
+        || MissingMeetLink(r);
+
+    private static bool IsIncomplete(TrialRequest r)
+        => string.IsNullOrWhiteSpace(r.Country)
+        || string.IsNullOrWhiteSpace(r.WhatsAppNumber)
+        || string.IsNullOrWhiteSpace(r.CourseOfInterest);
+
+    private static string StatusCss(string? status) => UiCss.TrialStatus(status);
+
+    private static string RowStatusCss(string? status) => UiCss.TrialRow(status);
+
+    private static string WhatsAppUrl(string? code, string? number)
+        => AppHelpers.WhatsAppUrl(code, number, "Assalam Alaikum, this is Zam Zam Academy. We are contacting you about your trial class, teacher, timing, and Google Meet link.");
+
+    private void OpenWhatsApp(TrialRequest r)
+    {
+        var url = WhatsAppUrl(r.CountryCode, r.WhatsAppNumber);
+        if (url == "#")
+        {
+            msg = "WhatsApp number is missing for this trial request.";
+            isErr = true;
+            return;
+        }
+
+        Nav.NavigateTo(url, true);
+    }
+
+    // ── Email ──
+    private void OpenEmail(TrialRequest r)
+    {
+        emailTarget = r; emailMsg = ""; emailErr = false;
+        ApplyTemplate(1);
+    }
+
+    private void CloseEmail() { emailTarget = null; emailSubject = ""; emailBody = ""; emailMsg = ""; }
+
+    private void OnTemplateChange(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var idx)) ApplyTemplate(idx);
+    }
+
+    private void ApplyTemplate(int idx)
+    {
+        if (emailTarget is null) return;
+        (emailSubject, emailBody) = EmailTemplateBuilder.Trial(idx, emailTarget, AssignedTutor(emailTarget));
+    }
+
+    private string AssignedTutor(TrialRequest r)
+        => tutors.FirstOrDefault(t => t.Id == r.AssignedTutorId)?.Name ?? AppConstants.Unassigned;
+
+    private async Task SendEmail()
+    {
+        if (emailTarget is null) return;
+        if (string.IsNullOrWhiteSpace(emailSubject) || string.IsNullOrWhiteSpace(emailBody))
+        { emailMsg = "Subject and message are required."; emailErr = true; return; }
+        emailBusy = true; emailMsg = "";
+        try
+        {
+            await EmailSvc.SendEmailAsync(emailTarget.Email, emailSubject, emailBody);
+            emailMsg = "Email sent successfully!"; emailErr = false;
+        }
+        catch (Exception ex) { emailMsg = $"Failed: {ex.Message}"; emailErr = true; }
+        finally { emailBusy = false; }
+    }
+
+    // ── Delete ──
+    private void AskDel(int id, string name) { delId = id; delName = name; }
+    private void CancelDel() { delId = null; delName = ""; }
+
+    private async Task DoDel()
+    {
+        if (!delId.HasValue) return;
+        delBusy = true;
+        try
+        {
+            var id = delId.Value;
+            var (ok, m) = await TrialSvc.DeleteAsync(id, PageCancellationToken);
+            msg = m; isErr = !ok;
+            if (ok) { rows.RemoveAll(r => r.Id == id); UpdateTotals(); ApplyFilter(); CancelDel(); }
+        }
+        catch (OperationCanceledException) { }
+        catch { msg = "Delete failed."; isErr = true; }
+        finally { delBusy = false; }
+    }
+}
+
+

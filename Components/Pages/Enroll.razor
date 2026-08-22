@@ -1,0 +1,710 @@
+﻿@page "/enroll"
+@layout MainLayout
+@inject EnrollmentService EnrollSvc
+@implements IDisposable
+
+<PageTitle>Enroll – Zam Zam Academy</PageTitle>
+
+<!-- ══════════════════════════════════════════
+     PAGE BANNER — midnight hero with electric punch
+     ══════════════════════════════════════════ -->
+<div class="form-legacy-hero enroll-legacy-hero">
+    <div class="container-xl text-center enroll-hero-inner">
+        <div class="enroll-hero-badge">
+            <span class="dot"></span> Zam Zam Academy Enrollment
+        </div>
+        <h1 class="enroll-hero-title">Start Your <span>Enrollment</span></h1>
+        <p class="enroll-hero-sub">
+            Share a few details and our team will confirm your class, teacher, and timing on WhatsApp — with a free trial before you commit.
+        </p>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     FORM PAGE BODY
+     ══════════════════════════════════════════ -->
+<div class="form-page enrollment-form-shell" style="min-height:100vh;padding:2.5rem 0 4.5rem;">
+    <div class="container-xl">
+        <div style="max-width:740px;margin:0 auto;">
+
+            <!-- ── Progress Bar Card ── -->
+            <div style="background:#fff;border-radius:1rem;border:1px solid #E2E8F0;
+                box-shadow:0 4px 20px rgba(10,22,40,.07);
+                padding:1.5rem 2rem 1.25rem;margin-bottom:1.75rem;">
+
+                <div style="display:flex;align-items:center;justify-content:center;">
+                    @for (int i = 1; i <= 4; i++)
+                    {
+                        var s = i;
+                        bool done = currentStep > s;
+                        bool active = currentStep == s;
+
+                        <div style="position:relative;z-index:2;flex-shrink:0;">
+                            <div style="width:46px;height:46px;border-radius:50%;
+                                display:flex;align-items:center;justify-content:center;
+                                font-weight:800;font-size:.9rem;transition:all .35s ease;
+                                background:@(done || active ? "var(--ea-electric)" : "#F7FAFF");
+                                color:@(done || active ? "#fff" : "#5685A0");
+                                border:2px solid @(done || active ? "var(--ea-electric)" : "#B8CFFE");
+                                box-shadow:@(active
+                                                                                                     ? "0 0 0 5px rgba(var(--ea-electric-rgb),.15), 0 6px 16px rgba(var(--ea-electric-rgb),.35)"
+                                                                                                     : done ? "0 2px 8px rgba(var(--ea-electric-rgb),.2)"
+                                                                                                     : "none");">
+                    @(done ? "✓" : s.ToString())
+                </div>
+            </div>
+
+            @if (i < 4)
+            {
+                <div class="step-line @(currentStep > i ? "filled" : "")"><span></span></div>
+            }
+        }
+    </div>
+
+    <div style="text-align:center;margin-top:.9rem;padding-top:.75rem;border-top:1px solid #F0F4F8;">
+        <span style="font-size:.7rem;font-weight:700;color:var(--ea-electric);
+            letter-spacing:.07em;text-transform:uppercase;">
+            @stepLabels[currentStep - 1]
+        </span>
+    </div>
+</div>
+
+<!-- ── Error Alert ── -->
+@if (!string.IsNullOrEmpty(err))
+{
+    <div class="alert-error" style="margin-bottom:1.25rem;">
+        <i class="bi bi-exclamation-circle-fill me-2"></i>@err
+    </div>
+}
+
+<!-- ════════════════════════════════
+                 STEP 1 – Personal Details
+                 ════════════════════════════════ -->
+@if (currentStep == 1)
+{
+    <div class="form-card" style="border:1px solid #D4E1FF;border-top:4px solid var(--ea-electric);
+        box-shadow:0 6px 28px rgba(10,22,40,.08);overflow:hidden;">
+
+        <div class="form-card-header" style="background:linear-gradient(135deg,#F7FAFF 0%,#EEF4FF 100%);
+            border-bottom:1px solid #B8CFFE;padding:1.5rem 2rem;">
+            <h4 style="font-family:var(--font-heading);font-weight:800;color:#0A1628;">
+                <i class="bi bi-person-fill me-2" style="color:var(--ea-electric);"></i>Student &amp; Parent Details
+            </h4>
+            <p style="color:#5685A0;font-size:.875rem;margin:.25rem 0 0;">
+                Fields marked <span class="text-danger">*</span> are required.
+            </p>
+        </div>
+
+        <EditForm Model="model" OnValidSubmit="GoToStep2" novalidate>
+            <DataAnnotationsValidator />
+
+            <div class="field-group">
+                <label class="field-label" for="e-student-name">Student Full Name <span class="text-danger">*</span></label>
+                <InputText id="e-student-name" class="field-input" placeholder="Full name of the student" @bind-Value="model.StudentName" />
+                <ValidationMessage For="() => model.StudentName" class="field-error" />
+            </div>
+
+            <div class="form-row-2">
+                <div class="field-group">
+                    <label class="field-label" for="e-student-age">Student Age</label>
+                    <InputSelect id="e-student-age" class="field-input" @bind-Value="model.StudentAge">
+                        <option value="">Select age</option>
+                        @for (int age = 5; age <= 17; age++)
+                        {
+                            var ageLabel = age.ToString();
+                            <option value="@ageLabel">@ageLabel</option>
+                        }
+                        <option value="18+">18+</option>
+                    </InputSelect>
+                </div>
+                <div class="field-group">
+                    <label class="field-label" for="e-grade">Current Grade / Level</label>
+                    <InputSelect id="e-grade" class="field-input" @bind-Value="studentGrade">
+                        <option value="">Select grade</option>
+                        @for (int g = 1; g <= 8; g++)
+                        {
+                            <option value="Grade @g">Grade @g</option>
+                        }
+                        <option value="O Level / IGCSE">O Level / IGCSE</option>
+                        <option value="A Level">A Level</option>
+                        <option value="Other">Other</option>
+                    </InputSelect>
+                </div>
+            </div>
+
+            <div class="form-row-2">
+                <div class="field-group">
+                    <label class="field-label" for="e-tutor-pref">Tutor Preference</label>
+                    <InputSelect id="e-tutor-pref" class="field-input" @bind-Value="model.TutorPreference">
+                        <option value="No Preference">No Preference</option>
+                        <option value="Male">Male Tutor</option>
+                        <option value="Female">Female Tutor</option>
+                    </InputSelect>
+                </div>
+                <div class="field-group">
+                    <label class="field-label" for="e-timezone">Preferred Timezone</label>
+                    <InputSelect id="e-timezone" class="field-input" @bind-Value="model.PreferredClassTime">
+                        <option value="">Select timezone</option>
+                        @foreach (var t in TimezoneOptions)
+                        {
+                            <option value="@t">@t</option>
+                        }
+                    </InputSelect>
+                </div>
+            </div>
+
+            <div class="field-group">
+                <label class="field-label" for="e-session">Preferred Session</label>
+                <InputSelect id="e-session" class="field-input" @bind-Value="preferredSession">
+                    <option value="">Flexible</option>
+                    <option>Morning</option>
+                    <option>Evening</option>
+                    <option>Night</option>
+                </InputSelect>
+            </div>
+
+            <div class="field-group">
+                <label class="field-label" for="e-parent-name">Parent / Guardian Full Name <span class="text-danger">*</span></label>
+                <InputText id="e-parent-name" class="field-input" placeholder="Parent or guardian name" @bind-Value="model.ParentName" />
+                <ValidationMessage For="() => model.ParentName" class="field-error" />
+            </div>
+
+            <div class="form-row-2">
+                <div class="field-group">
+                    <label class="field-label" for="e-email">Email Address <span class="text-danger">*</span></label>
+                    <InputText id="e-email" class="field-input" placeholder="@("your@email.com")" type="email" @bind-Value="model.Email" />
+                    <ValidationMessage For="() => model.Email" class="field-error" />
+                </div>
+                <div class="field-group">
+                    <label class="field-label" for="e-country">Country <span class="text-danger">*</span></label>
+                    <InputSelect id="e-country" class="field-input" @bind-Value="model.Country">
+                        <option value="">Select country</option>
+                        @foreach (var c in CountryOptions)
+                        {
+                            <option value="@c">@c</option>
+                        }
+                    </InputSelect>
+                    <ValidationMessage For="() => model.Country" class="field-error" />
+                </div>
+            </div>
+
+            <div class="form-row-2">
+                <div class="field-group">
+                    <label class="field-label" for="e-country-code">Country Code <span class="text-danger">*</span></label>
+                    <InputSelect id="e-country-code" class="field-input" @bind-Value="model.CountryCode">
+                        <option value="">Select</option>
+                        <option value="+92">🇵🇰 +92</option>
+                        <option value="+44">🇬🇧 +44</option>
+                        <option value="+1">🇺🇸 +1</option>
+                        <option value="+971">🇦🇪 +971</option>
+                        <option value="+966">🇸🇦 +966</option>
+                        <option value="+61">🇦🇺 +61</option>
+                        <option value="+49">🇩🇪 +49</option>
+                        <option value="+33">🇫🇷 +33</option>
+                        <option value="+31">🇳🇱 +31</option>
+                        <option value="+46">🇸🇪 +46</option>
+                        <option value="+47">🇳🇴 +47</option>
+                        <option value="+45">🇩🇰 +45</option>
+                        <option value="+64">🇳🇿 +64</option>
+                    </InputSelect>
+                    <ValidationMessage For="() => model.CountryCode" class="field-error" />
+                </div>
+                <div class="field-group">
+                    <label class="field-label" for="e-whatsapp">WhatsApp Number <span class="text-danger">*</span></label>
+                    <InputText id="e-whatsapp" class="field-input" placeholder="3001234567" @bind-Value="model.WhatsAppNumber" />
+                    <ValidationMessage For="() => model.WhatsAppNumber" class="field-error" />
+                </div>
+            </div>
+
+            <div class="field-group">
+                <label class="field-label" for="e-city">City / Region <span class="text-danger">*</span></label>
+                <InputText id="e-city" class="field-input" placeholder="e.g. London, Islamabad, Dubai" @bind-Value="model.CityOrRegion" />
+                <ValidationMessage For="() => model.CityOrRegion" class="field-error" />
+            </div>
+
+            <button type="submit" class="btn-form-primary w-100" style="margin-top:.5rem;">
+                Continue to Course Selection <i class="bi bi-arrow-right ms-2"></i>
+            </button>
+        </EditForm>
+    </div>
+}
+
+<!-- ════════════════════════════════
+                 STEP 2 – Programme Type
+                 ════════════════════════════════ -->
+@if (currentStep == 2)
+{
+    <!-- Section heading -->
+    <div style="text-align:center;margin-bottom:1.75rem;">
+        <div style="display:inline-flex;align-items:center;gap:6px;
+            background:#EEF4FF;border:1px solid #B8CFFE;border-radius:999px;
+            padding:.3rem .9rem;margin-bottom:.9rem;">
+            <span style="font-size:.7rem;font-weight:700;color:var(--ea-electric);letter-spacing:.06em;text-transform:uppercase;">
+                Step 2 of 4
+            </span>
+        </div>
+        <h4 style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;
+            color:#0A1628;font-size:1.5rem;margin-bottom:.4rem;">
+            What would you like to study?
+        </h4>
+        <p style="color:#5685A0;font-size:.9rem;">Select a programme type to see available courses.</p>
+    </div>
+
+    <!-- Programme cards -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:1.5rem;">
+
+        <!-- Quran card -->
+        <div @onclick='() => SelectType("Quran")'
+             style="background:@(model.CourseType == "Quran" ? "linear-gradient(145deg,#EEF4FF 0%,#F7FAFF 100%)" : "#fff");
+            border:2px solid @(model.CourseType == "Quran" ? "var(--ea-electric)" : "#E2E8F0");
+            border-radius:1.1rem;padding:2rem 1.5rem;cursor:pointer;
+            transition:all .25s ease;text-align:center;position:relative;overflow:hidden;
+            box-shadow:@(model.CourseType == "Quran"
+                                                                         ? "0 8px 32px rgba(var(--ea-electric-rgb),.18)"
+                                                                         : "0 2px 8px rgba(10,22,40,.05)");
+            transform:@(model.CourseType == "Quran" ? "translateY(-5px)" : "none");">
+
+            <!-- Selected top bar -->
+            @if (model.CourseType == "Quran")
+            {
+                <div style="position:absolute;top:0;left:0;right:0;height:4px;
+                background:linear-gradient(90deg,var(--ea-electric),var(--ea-emerald));"></div>
+                <div style="position:absolute;top:.8rem;right:.8rem;width:22px;height:22px;
+                    border-radius:50%;background:var(--ea-electric);display:flex;align-items:center;justify-content:center;">
+                    <i class="bi bi-check" style="color:#fff;font-size:.8rem;font-weight:900;"></i>
+                </div>
+            }
+
+            <!-- Emoji container -->
+            <div style="width:72px;height:72px;border-radius:1rem;margin:0 auto .9rem;
+                display:flex;align-items:center;justify-content:center;font-size:2.25rem;
+                background:@(model.CourseType == "Quran" ? "#EEF4FF" : "#F8FAFC");
+                border:1.5px solid @(model.CourseType == "Quran" ? "#B8CFFE" : "#E2E8F0");
+                box-shadow:@(model.CourseType == "Quran" ? "0 4px 12px rgba(var(--ea-electric-rgb),.15)" : "none");">
+                <i class="bi bi-book-half"></i>
+            </div>
+
+            <h5 style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;
+                color:#0A1628;margin:0 0 .5rem;font-size:1.05rem;">
+                Quran &amp; Arabic
+            </h5>
+            <p style="color:#5685A0;font-size:.83rem;line-height:1.6;margin:0 0 .9rem;">
+                Nazra, Hifz, Tajweed, Islamic Studies, Arabic, and more.
+            </p>
+
+            <span style="display:inline-block;
+                background:@(model.CourseType == "Quran" ? "var(--ea-electric)" : "#F0F4FF");
+                color:@(model.CourseType == "Quran" ? "#fff" : "#5685A0");
+                border-radius:999px;padding:.3rem .85rem;font-size:.72rem;font-weight:700;
+                letter-spacing:.04em;transition:all .25s ease;">
+                All Ages
+            </span>
+        </div>
+
+        <!-- Academic card -->
+        <div @onclick='() => SelectType("Academic")'
+             style="background:@(model.CourseType == "Academic" ? "linear-gradient(145deg,#EEF4FF 0%,#F7FAFF 100%)" : "#fff");
+            border:2px solid @(model.CourseType == "Academic" ? "var(--ea-electric)" : "#E2E8F0");
+            border-radius:1.1rem;padding:2rem 1.5rem;cursor:pointer;
+            transition:all .25s ease;text-align:center;position:relative;overflow:hidden;
+            box-shadow:@(model.CourseType == "Academic"
+                                                                         ? "0 8px 32px rgba(var(--ea-electric-rgb),.18)"
+                                                                         : "0 2px 8px rgba(10,22,40,.05)");
+            transform:@(model.CourseType == "Academic" ? "translateY(-5px)" : "none");">
+
+            @if (model.CourseType == "Academic")
+            {
+                <div style="position:absolute;top:0;left:0;right:0;height:4px;
+                background:linear-gradient(90deg,var(--ea-electric),var(--ea-emerald));"></div>
+                <div style="position:absolute;top:.8rem;right:.8rem;width:22px;height:22px;
+                    border-radius:50%;background:var(--ea-electric);display:flex;align-items:center;justify-content:center;">
+                    <i class="bi bi-check" style="color:#fff;font-size:.8rem;font-weight:900;"></i>
+                </div>
+            }
+
+            <div style="width:72px;height:72px;border-radius:1rem;margin:0 auto .9rem;
+                display:flex;align-items:center;justify-content:center;font-size:2.25rem;
+                background:@(model.CourseType == "Academic" ? "#EEF4FF" : "#F8FAFC");
+                border:1.5px solid @(model.CourseType == "Academic" ? "#B8CFFE" : "#E2E8F0");
+                box-shadow:@(model.CourseType == "Academic" ? "0 4px 12px rgba(var(--ea-electric-rgb),.15)" : "none");">
+                <i class="bi bi-mortarboard-fill"></i>
+            </div>
+
+            <h5 style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;
+                color:#0A1628;margin:0 0 .5rem;font-size:1.05rem;">
+                Academic Courses
+            </h5>
+            <p style="color:#5685A0;font-size:.83rem;line-height:1.6;margin:0 0 .9rem;">
+                O Level, IGCSE, A Level, and Grade 1–8 subjects.
+            </p>
+
+            <span style="display:inline-block;
+                background:@(model.CourseType == "Academic" ? "var(--ea-electric)" : "#F0F4FF");
+                color:@(model.CourseType == "Academic" ? "#fff" : "#5685A0");
+                border-radius:999px;padding:.3rem .85rem;font-size:.72rem;font-weight:700;
+                letter-spacing:.04em;transition:all .25s ease;">
+                Ages 5–19
+            </span>
+        </div>
+    </div>
+
+    <!-- Trust strip -->
+    <div style="display:flex;justify-content:center;gap:1.5rem;margin-bottom:1.5rem;
+        padding:.9rem 1.25rem;background:#fff;border-radius:.75rem;border:1px solid #E2E8F0;">
+        <span style="font-size:.78rem;color:#5685A0;display:flex;align-items:center;gap:.4rem;">
+            <span style="color:var(--ea-electric);font-weight:700;">✓</span> Free first class
+        </span>
+        <span style="font-size:.78rem;color:#5685A0;display:flex;align-items:center;gap:.4rem;">
+            <span style="color:var(--ea-electric);font-weight:700;">✓</span> No credit card
+        </span>
+        <span style="font-size:.78rem;color:#5685A0;display:flex;align-items:center;gap:.4rem;">
+            <span style="color:var(--ea-electric);font-weight:700;">✓</span> Cancel anytime
+        </span>
+    </div>
+
+    <div style="display:flex;gap:.75rem;">
+        <button class="btn-form-primary" @onclick="GoBack"
+                style="background:#F7FAFF;color:#0A1628;border:1.5px solid #B8CFFE;flex:0 0 auto;">
+            <i class="bi bi-arrow-left me-2"></i>Back
+        </button>
+        <button class="btn-form-primary w-100" @onclick="GoToStep3">
+            Continue to Select Course <i class="bi bi-arrow-right ms-2"></i>
+        </button>
+    </div>
+}
+
+<!-- ════════════════════════════════
+                 STEP 3 – Specific Course
+                 ════════════════════════════════ -->
+@if (currentStep == 3)
+{
+    <!-- Section heading -->
+    <div style="text-align:center;margin-bottom:1.75rem;">
+        <div style="display:inline-flex;align-items:center;gap:6px;
+            background:@(model.CourseType == "Quran" ? "#EEF4FF" : "#E0FAFE");
+            border:1px solid @(model.CourseType == "Quran" ? "#B8CFFE" : "#A0E8F0");
+            border-radius:999px;padding:.3rem .9rem;margin-bottom:.9rem;">
+            <span style="font-size:.7rem;font-weight:700;
+                color:@(model.CourseType == "Quran" ? "var(--ea-electric)" : "#006E7A");
+                letter-spacing:.06em;text-transform:uppercase;">
+                <i class="bi @(model.CourseType == "Quran" ? "bi-book-half" : "bi-mortarboard-fill") me-2"></i>
+                @(model.CourseType == "Quran" ? "Quran & Arabic" : "Academic Courses")
+            </span>
+        </div>
+        <h4 style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;
+            color:#0A1628;font-size:1.5rem;margin-bottom:.4rem;">
+            Select Your Course
+        </h4>
+        <p style="color:#5685A0;font-size:.9rem;">
+            @(model.CourseType == "Quran"
+                ? "Choose from our Quran & Arabic programmes."
+                : "Choose from O Level, A Level, IGCSE, or Grade 1–8 subjects.")
+        </p>
+    </div>
+
+    <!-- Course grid -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:1rem;margin-bottom:1.5rem;">
+        @foreach (var course in GetCourses())
+        {
+            var sel = model.SelectedCourse == course.Name;
+            <div @onclick="() => model.SelectedCourse = course.Name"
+                 style="background:@(sel ? "linear-gradient(145deg,#EEF4FF,#F7FAFF)" : "#fff");
+                border:2px solid @(sel ? "var(--ea-electric)" : "#E2E8F0");
+                border-radius:.9rem;padding:1.25rem;cursor:pointer;
+                transition:all .2s ease;position:relative;overflow:hidden;
+                box-shadow:@(sel ? "0 6px 20px rgba(var(--ea-electric-rgb),.16)" : "0 1px 4px rgba(10,22,40,.05)");
+                transform:@(sel ? "translateY(-3px)" : "none");">
+
+                @if (sel)
+                {
+                    <div style="position:absolute;top:0;left:0;right:0;height:3px;
+                    background:linear-gradient(90deg,var(--ea-electric),var(--ea-emerald));"></div>
+                    <div style="position:absolute;top:.6rem;right:.6rem;width:20px;height:20px;
+                        border-radius:50%;background:var(--ea-electric);
+                        display:flex;align-items:center;justify-content:center;">
+                        <i class="bi bi-check" style="color:#fff;font-size:.75rem;"></i>
+                    </div>
+                }
+
+                <!-- Initial icon -->
+                <div style="width:38px;height:38px;border-radius:.6rem;margin-bottom:.75rem;
+                    background:@(sel ? "var(--ea-electric)" : "#F0F4FF");
+                    color:@(sel ? "#fff" : "#5685A0");
+                    display:flex;align-items:center;justify-content:center;
+                    font-weight:800;font-size:1rem;
+                    box-shadow:@(sel ? "0 3px 10px rgba(var(--ea-electric-rgb),.3)" : "none");
+                    transition:all .2s ease;">
+                    @course.Name[0]
+                </div>
+
+                <h6 style="font-weight:700;color:#0A1628;margin:0 0 .3rem;
+                    font-size:.86rem;line-height:1.3;padding-right:@(sel ? "1.5rem" : "0");">
+                    @course.Name
+                </h6>
+                <p style="color:#5685A0;font-size:.76rem;line-height:1.5;margin:0 0 .5rem;">
+                    @course.Desc
+                </p>
+                <span style="display:inline-block;
+                    background:@(sel ? "#EEF4FF" : "#F8FAFC");
+                    color:@(sel ? "var(--ea-electric)" : "#5685A0");
+                    border-radius:999px;padding:.15rem .55rem;font-size:.68rem;font-weight:600;
+                    border:1px solid @(sel ? "#B8CFFE" : "#E2E8F0");">
+                    @course.Ages
+                </span>
+            </div>
+        }
+    </div>
+
+    <div style="display:flex;gap:.75rem;">
+        <button class="btn-form-primary" @onclick="GoBack"
+                style="background:#F7FAFF;color:#0A1628;border:1.5px solid #B8CFFE;flex:0 0 auto;">
+            <i class="bi bi-arrow-left me-2"></i>Back
+        </button>
+        <button class="btn-form-primary w-100" @onclick="SubmitEnrollment" disabled="@busy">
+            @if (busy)
+            {
+                <span class="spinner-border spinner-border-sm me-2"></span>
+                <span>Submitting...</span>
+            }
+            else
+            {
+                <i class="bi bi-check-circle me-2"></i>
+                <span>Confirm &amp; Submit Enrollment</span>
+            }
+        </button>
+    </div>
+}
+
+<!-- ════════════════════════════════
+                 STEP 4 – Confirmation
+                 ════════════════════════════════ -->
+@if (currentStep == 4)
+{
+    <!-- Decorative mini banner above card -->
+    <div style="background:linear-gradient(135deg,#0A1628,#0d2244);border-radius:1rem 1rem 0 0;
+        padding:2rem 2rem 2.5rem;text-align:center;position:relative;overflow:hidden;
+        border:1px solid #1a3560;border-bottom:none;">
+        <div style="position:absolute;top:-40px;right:-20px;width:160px;height:160px;border-radius:50%;
+        background:radial-gradient(circle,rgba(var(--ea-electric-rgb),.2),transparent 65%);pointer-events:none;"></div>
+
+        <!-- Green success badge -->
+        <div class="success-pop" style="width:70px;height:70px;border-radius:50%;
+            background:linear-gradient(135deg,#059669,#06b37a);
+            display:inline-flex;align-items:center;justify-content:center;
+            margin-bottom:1rem;box-shadow:0 8px 24px rgba(5,150,105,.35);position:relative;z-index:1;">
+            <i class="bi bi-check-lg" style="font-size:2.2rem;color:#fff;"></i>
+        </div>
+        <h3 style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;
+            color:#fff;margin-bottom:.4rem;font-size:1.6rem;">
+            Enrollment Submitted!
+        </h3>
+        <p style="color:#5685A0;font-size:.9rem;line-height:1.7;
+            max-width:420px;margin:0 auto;position:relative;z-index:1;">
+            Our team will contact you on
+            <strong style="color:#25d366;">WhatsApp</strong>
+            within <strong style="color:var(--ea-amber);">24 hours</strong>
+            to confirm your teacher, schedule, and payment details.
+        </p>
+    </div>
+
+    <!-- Confirmation details card -->
+    <div style="background:#fff;border:1px solid #D4E1FF;border-top:none;border-radius:0 0 1rem 1rem;
+        padding:1.75rem 2rem;box-shadow:0 8px 32px rgba(10,22,40,.09);">
+
+        <!-- Enrollment summary grid -->
+        <div style="background:#F7FAFF;border:1px solid #B8CFFE;border-radius:.75rem;
+            padding:1.25rem;margin-bottom:1.25rem;">
+            <div style="font-size:.68rem;font-weight:700;color:var(--ea-electric);letter-spacing:.07em;
+                text-transform:uppercase;margin-bottom:.85rem;padding-bottom:.5rem;border-bottom:1px solid #B8CFFE;">
+                Enrollment Summary
+            </div>
+            <div style="display:grid;grid-template-columns:auto 1fr;gap:.5rem .75rem;font-size:.84rem;">
+                <span style="color:#5685A0;font-weight:600;">Student:</span>
+                <span style="color:#0A1628;font-weight:700;">@model.StudentName</span>
+                <span style="color:#5685A0;font-weight:600;">Age:</span>
+                <span style="color:#0A1628;">@model.StudentAge</span>
+                <span style="color:#5685A0;font-weight:600;">Guardian:</span>
+                <span style="color:#0A1628;">@model.ParentName</span>
+                <span style="color:#5685A0;font-weight:600;">Email:</span>
+                <span style="color:#0A1628;">@model.Email</span>
+                <span style="color:#5685A0;font-weight:600;">WhatsApp:</span>
+                <span style="color:#0A1628;">@model.CountryCode @model.WhatsAppNumber</span>
+                <span style="color:#5685A0;font-weight:600;">Programme:</span>
+                <span style="color:#0A1628;">
+                    <i class="bi @(model.CourseType == "Quran" ? "bi-book-half" : "bi-mortarboard-fill") me-1"></i>
+                    @(model.CourseType == "Quran" ? "Quran & Arabic" : "Academic")
+                </span>
+                <span style="color:#5685A0;font-weight:600;">Course:</span>
+                <span style="color:var(--ea-electric);font-weight:700;">@model.SelectedCourse</span>
+                <span style="color:#5685A0;font-weight:600;">Tutor Pref:</span>
+                <span style="color:#0A1628;">@model.TutorPreference</span>
+                <span style="color:#5685A0;font-weight:600;">Country:</span>
+                <span style="color:#0A1628;">@model.Country</span>
+            </div>
+        </div>
+
+        <!-- Receipt line -->
+        <div style="text-align:center;font-size:.74rem;color:#5685A0;margin-bottom:1.25rem;">
+            Receipt:
+            <strong style="color:#0A1628;font-family:'Plus Jakarta Sans',monospace;">
+                @receiptNumber
+            </strong>
+            · @submittedAt.ToString("dd MMM yyyy, hh:mm tt")
+        </div>
+
+        <!-- Action buttons -->
+        <div style="display:flex;flex-wrap:wrap;gap:.75rem;justify-content:center;">
+            <a href="https://wa.me/447396768961" target="_blank" rel="noopener noreferrer"
+                   style="display:inline-flex;align-items:center;gap:.5rem;background:#25d366;color:#fff;
+                border-radius:999px;padding:.7rem 1.6rem;font-weight:700;font-size:.9rem;
+                text-decoration:none;box-shadow:0 4px 16px rgba(37,211,102,.35);">
+                <i class="bi bi-whatsapp"></i> Chat on WhatsApp
+            </a>
+            <button class="btn-form-primary" @onclick="Reset"
+                    style="background:#F7FAFF;color:#0A1628;border:1.5px solid #B8CFFE;">
+                <i class="bi bi-plus-circle me-2"></i>New Enrollment
+            </button>
+        </div>
+    </div>
+}
+
+</div>
+</div>
+</div>
+
+<style>
+    /* ---- Enrollment hero — on-palette, matches the global navy hero (EPIC 6) ----
+       app.css hides .form-legacy-hero globally (the old marketing panel replaced
+       it); re-show it for enrollment now that the panel is removed. Contact's
+       trial hero keeps using its own panel and stays hidden. */
+    .enroll-legacy-hero { display: block !important; text-align: center; padding-bottom: 3rem; }
+    .enroll-hero-inner { position: relative; z-index: 2; }
+    .enroll-hero-badge {
+        display: inline-flex; align-items: center; gap: .5rem; margin-bottom: 1.3rem;
+        background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .18);
+        border-radius: 999px; padding: .42rem 1.1rem;
+        color: rgba(255, 255, 255, .85); font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+    }
+    .enroll-hero-badge .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ea-amber); box-shadow: 0 0 8px rgba(240, 168, 46, .8); }
+    .enroll-hero-title {
+        font-family: var(--font-heading); font-weight: 800; font-size: clamp(2rem, 5vw, 2.8rem);
+        color: #fff; letter-spacing: -.03em; margin: 0 0 .85rem; line-height: 1.1;
+    }
+    .enroll-hero-title span { color: var(--ea-amber); }
+    .enroll-hero-sub { color: rgba(255, 255, 255, .8); font-size: 1rem; line-height: 1.7; max-width: 520px; margin: 0 auto; }
+
+    /* ---- Remove the off-brand decorative marketing panel ----
+       app.css rendered a 2-column shell whose left ::before panel used an
+       off-palette blue gradient and CSS-content marketing text that still
+       carried the fabricated "15,000+ students / No credit card" claims
+       (BRAND). The redesigned navy hero above already sets the context, so
+       the form now renders as a single clean, centered column. */
+    .enrollment-form-shell > .container-xl {
+        display: block !important;
+        max-width: 780px !important;
+        margin: 0 auto !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        overflow: visible !important;
+    }
+    .enrollment-form-shell > .container-xl::before { content: none !important; display: none !important; }
+    .enrollment-form-shell > .container-xl > div {
+        max-width: 780px !important; width: 100% !important; margin: 0 auto !important;
+        padding: 0 !important; background: transparent !important; border-radius: 0 !important;
+    }
+    .enrollment-form-shell > .container-xl > div::before { content: none !important; display: none !important; }
+</style>
+
+@code {
+    private int currentStep = 1;
+    private readonly string[] stepLabels = { "Step 1 of 4 – Personal Details", "Step 2 of 4 – Choose Programme", "Step 3 of 4 – Select Course", "Step 4 of 4 – Confirmation" };
+
+    private readonly CancellationTokenSource _cts = new();
+    private Enrollment model = new();
+    private string studentGrade = "";
+    private string preferredSession = "";
+    private bool busy;
+    private string err = "";
+    private string receiptNumber = "";
+    private DateTime submittedAt = DateTime.Now;
+
+    [Parameter, SupplyParameterFromQuery(Name = "type")]
+    public string? PreType { get; set; }
+
+    [Parameter, SupplyParameterFromQuery(Name = "course")]
+    public string? PreCourse { get; set; }
+
+    protected override void OnInitialized()
+    {
+        // Pre-select the programme + course when arriving from a course card.
+        if (PreType is "Quran" or "Academic")
+            model.CourseType = PreType;
+        if (!string.IsNullOrWhiteSpace(PreCourse))
+            model.SelectedCourse = PreCourse;
+    }
+
+    private void GoToStep2() { err = ""; currentStep = 2; }
+
+    private void SelectType(string type) { model.CourseType = type; model.SelectedCourse = ""; }
+
+    private void GoToStep3()
+    {
+        err = "";
+        if (string.IsNullOrEmpty(model.CourseType)) { err = "Please select a programme type."; return; }
+        currentStep = 3;
+    }
+
+    private void GoBack() { err = ""; currentStep--; }
+
+    private async Task SubmitEnrollment()
+    {
+        err = "";
+        if (string.IsNullOrEmpty(model.SelectedCourse)) { err = "Please select a course."; return; }
+
+        busy = true;
+        try
+        {
+            model.Subject = model.SelectedCourse;
+            model.PreferredClassTime = BuildPreferredTime(model.PreferredClassTime, preferredSession);
+            if (!string.IsNullOrEmpty(studentGrade))
+                model.StudentAge = BuildStudentAge(model.StudentAge, studentGrade);
+
+            var (ok, msg) = await EnrollSvc.CreateAsync(model, _cts.Token);
+            if (ok)
+            {
+                receiptNumber = $"ZZA-{DateTime.UtcNow:yyyyMMdd}-{Random.Shared.Next(1000, 9999)}";
+                submittedAt = DateTime.Now;
+                currentStep = 4;
+            }
+            else { err = msg; }
+        }
+        catch (OperationCanceledException) when (_cts.IsCancellationRequested) { }
+        catch { err = "Unexpected error. Please try again."; }
+        finally { busy = false; }
+    }
+
+    private void Reset() { model = new(); currentStep = 1; err = ""; studentGrade = ""; preferredSession = ""; }
+
+    private static string BuildPreferredTime(string timezone, string session)
+    {
+        var cleanTimezone = timezone.Split(" · ", StringSplitOptions.None)[0].Trim();
+        return string.Join(" · ", new[] { cleanTimezone, session }.Where(x => !string.IsNullOrWhiteSpace(x))).Trim();
+    }
+
+    private static string BuildStudentAge(string age, string grade)
+    {
+        var cleanAge = age.Split(" – ", StringSplitOptions.None)[0].Trim();
+        return string.IsNullOrWhiteSpace(grade) ? cleanAge : $"{cleanAge} – {grade}";
+    }
+
+    public void Dispose() { _cts.Cancel(); _cts.Dispose(); }
+
+    private static IReadOnlyList<StaticCourseData.FormCourse> GetCourses(string courseType)
+        => StaticCourseData.EnrollmentCourses(courseType);
+
+    private IReadOnlyList<StaticCourseData.FormCourse> GetCourses()
+        => GetCourses(model.CourseType);
+
+    private static readonly IReadOnlyList<string> CountryOptions = StaticFormData.Countries;
+    private static readonly IReadOnlyList<string> TimezoneOptions = StaticFormData.EnrollmentTimezones;
+}

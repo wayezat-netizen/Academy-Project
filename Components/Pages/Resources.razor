@@ -1,0 +1,57 @@
+@page "/resources"
+@inject NavigationManager Nav
+
+<PageTitle>Resources - Zam Zam Academy</PageTitle>
+
+<section class="resource-magazine-hero">
+    <div class="container-xl">
+        <div class="resource-magazine-grid">
+            <div>
+                <span class="studio-eyebrow"><i class="bi bi-journal-text"></i> Parent resources</span>
+                <h1>Useful guidance before you choose a tutor.</h1>
+                <p>Short, practical articles for Quran parents, academic support, online tutoring, and choosing the right teacher.</p>
+                <div class="studio-actions">
+                    <button class="btn-hero-primary" @onclick='() => Nav.NavigateTo("/enroll")'><i class="bi bi-calendar-check me-2"></i>Enroll Now</button>
+                    <button class="btn-hero-ghost" @onclick='() => Nav.NavigateTo("/teachers")'><i class="bi bi-person-video3 me-2"></i>Meet Teachers</button>
+                </div>
+            </div>
+            @* resource feature card removed *@
+        </div>
+    </div>
+</section>
+
+<section class="resource-magazine-section">
+    <div class="container-xl">
+        <div class="studio-section-head">
+            <div>
+                <p class="section-tag">Articles</p>
+                <h2 class="section-title">Learn Before You Enroll</h2>
+            </div>
+            <p>Browse simple guides by Quran, academic and general online-learning topics.</p>
+        </div>
+        <div class="resource-card-grid resource-magazine-list">
+            @foreach (var article in articles)
+            {
+                <article class="resource-card">
+                    <span>@article.Category</span>
+                    <h3>@article.Title</h3>
+                    <p>@article.Summary</p>
+                    <small>Zam Zam Academy &middot; @article.ReadTime min read</small>
+                </article>
+            }
+        </div>
+    </div>
+</section>
+
+@code {
+    private record ArticleItem(string Category, string Title, string Summary, int ReadTime);
+
+    private readonly List<ArticleItem> articles = new()
+    {
+        new("Quran", "How to help your child memorise Quran at home", "Simple revision routines, short daily goals, and parent support tips between online classes.", 4),
+        new("Quran", "What is Tajweed and why does it matter?", "A parent-friendly explanation of correct recitation, pronunciation, and why structured teaching helps.", 3),
+        new("Academic", "O Level Maths topics students struggle with most", "A practical overview of algebra, functions, trigonometry, and exam practice habits.", 5),
+        new("Academic", "Cambridge vs Edexcel: which board is right?", "Key differences parents should understand before choosing support for exam preparation.", 4),
+        new("General", "Best time zones for online tutoring", "How UK, UAE, Pakistan, and North America families can choose realistic class timings.", 3)
+    };
+}

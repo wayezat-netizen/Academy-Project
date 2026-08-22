@@ -1,0 +1,37 @@
+<div class="skeleton-stack" aria-hidden="true">
+    <div class="skeleton skeleton-line skeleton-title"></div>
+
+    @if (GridClass.Contains("table", StringComparison.OrdinalIgnoreCase))
+    {
+        <div class="skeleton-grid table">
+            @for (var i = 0; i < Items; i++)
+            {
+                <div class="skeleton-table-row">
+                    <div class="skeleton skeleton-line" style="width:42px;height:1rem;"></div>
+                    <div class="skeleton skeleton-line" style="width:85%;"></div>
+                    <div class="skeleton skeleton-line" style="width:70%;"></div>
+                    <div class="skeleton skeleton-line" style="width:55%;"></div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="skeleton-grid @GridClass">
+            @for (var i = 0; i < Items; i++)
+            {
+                <div class="skeleton-card">
+                    <div class="skeleton skeleton-line skeleton-avatar"></div>
+                    <div class="skeleton skeleton-line skeleton-text w-75"></div>
+                    <div class="skeleton skeleton-line skeleton-text w-50"></div>
+                    <div class="skeleton skeleton-line skeleton-text w-90"></div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public int Items { get; set; } = 4;
+    [Parameter] public string GridClass { get; set; } = string.Empty;
+}
