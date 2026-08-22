@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Zam Zam Academy")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+a447cb121cbce4f94f75dfed1094f95c5c957baf")]
 [assembly: System.Reflection.AssemblyProductAttribute("Zam Zam Academy")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Zam Zam Academy")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
